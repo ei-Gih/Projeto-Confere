@@ -1,0 +1,864 @@
+# CONFIRME — Plataforma de segurança digital
+
+Desenvolva uma aplicação web responsiva chamada **Confirme**, de autoria de Gisele, seguindo a identidade visual, os componentes, as telas e os fluxos de navegação presentes no projeto do Figma.
+
+**Referência obrigatória de design:**
+https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg
+
+O Figma contém versões mobile e desktop. Elas representam o mesmo produto, com as mesmas funcionalidades, diferenciando-se apenas pela responsividade.
+
+O nome definitivo do projeto é **Confirme**, mesmo que algumas telas antigas do Figma ainda apresentem o nome Confere.
+
+## 1. Objetivo do projeto
+
+O Confirme é uma plataforma de segurança digital voltada à prevenção de golpes e à verificação de informações suspeitas.
+
+Seu principal objetivo é ajudar qualquer pessoa, independentemente da idade, renda ou conhecimento tecnológico, a tomar decisões mais conscientes antes de clicar em links, realizar pagamentos, compartilhar informações ou confiar em comunicações recebidas.
+
+A plataforma deve apresentar os resultados em português simples, indicando as evidências encontradas, os limites da análise e as recomendações para o usuário.
+
+**Nome:** Confirme
+
+**Autora:** Gisele
+
+**Slogan:** Antes de confiar, confirme.
+
+**Frase complementar:** Sua segurança começa antes do clique.
+
+## 2. Tecnologias
+
+Utilize:
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router DOM.
+- Lucide React para os ícones.
+- Componentes reutilizáveis.
+- HTML semântico.
+- Arquitetura modular e organizada.
+- Abordagem Mobile First.
+
+Prepare o projeto para uma futura integração com uma API REST.
+
+Não concentre toda a aplicação em um único arquivo. Separe páginas, componentes, serviços, hooks, tipos e configurações.
+
+## 3. Identidade visual
+
+A interface deve transmitir segurança, confiança, profissionalismo, modernidade e simplicidade.
+
+Utilize o Figma como referência principal, preservando a identidade visual estabelecida.
+
+### Paleta de cores
+
+- Verde principal: #123D32
+- Verde secundário: #16856A
+- Verde claro: #E0EFE8
+- Fundo principal: #F5F7F6
+- Fundo dos cards: #FFFFFF
+- Texto principal: #182521
+- Texto secundário: #52665C
+- Bordas: #DCE5DF
+- Alto risco: #B42318
+- Fundo de alto risco: #FEE2E2
+- Inconclusivo: #92400E
+- Fundo inconclusivo: #FFF3D9
+
+### Tipografia
+
+Utilize a fonte Inter em toda a aplicação.
+
+- Títulos principais: 32 a 48 px no desktop.
+- Títulos principais mobile: 26 a 32 px.
+- Subtítulos: 20 a 24 px.
+- Textos: 16 px.
+- Informações secundárias: 14 px.
+- Rodapé: 12 a 14 px.
+
+Mantenha uma hierarquia visual clara, espaçamentos consistentes e contraste adequado.
+
+### Estilo dos componentes
+
+- Cards com bordas arredondadas entre 12 e 16 px.
+- Sombras discretas.
+- Ícones minimalistas.
+- Botões grandes e acessíveis.
+- Animações suaves.
+- Estados de hover, focus, active e disabled.
+- Evite efeitos visuais exagerados.
+- Evite excesso de informações na mesma tela.
+- Priorize a facilidade de utilização.
+
+## 4. Responsividade
+
+A aplicação deve funcionar corretamente em smartphones, tablets, notebooks e desktops.
+
+Não crie dois sites separados. Utilize os mesmos componentes e páginas, alterando sua disposição conforme a largura da tela.
+
+### Desktop
+
+- Conteúdo principal centralizado.
+- Largura máxima de aproximadamente 1200 px para a página inicial.
+- Largura máxima entre 680 e 800 px para formulários e resultados.
+- Menu de navegação visível no cabeçalho.
+- Cards de verificação organizados em três colunas e duas linhas.
+
+### Tablet
+
+- Cards organizados em duas colunas.
+- Espaçamentos adaptados à resolução.
+- Conteúdo centralizado.
+
+### Mobile
+
+- Cards organizados em duas colunas e três linhas.
+- Formulários utilizando a largura disponível.
+- Menu hambúrguer no canto superior direito.
+- Botões com áreas de toque confortáveis.
+- Nenhuma rolagem horizontal.
+- Textos adaptados sem cortes ou sobreposições.
+
+Nas telas de verificação, centralize horizontal e verticalmente o conteúdo principal quando houver espaço disponível.
+
+Nas páginas longas, como Sobre e Como funciona, permita rolagem vertical natural.
+
+Utilize um layout com altura mínima de 100dvh, cabeçalho, conteúdo principal flexível e rodapé posicionado próximo à base da página, sem sobrepor o conteúdo.
+
+## 5. Cabeçalho
+
+Crie um cabeçalho consistente em todas as páginas.
+
+### Desktop
+
+No lado esquerdo:
+
+- Ícone de escudo com confirmação.
+- Logotipo textual Confirme.
+
+No lado direito:
+
+- Início.
+- Como funciona.
+- Sobre.
+
+O logotipo deve direcionar para a página inicial.
+
+### Mobile
+
+No lado esquerdo, apresente o logotipo.
+
+No lado direito, apresente um menu hambúrguer com três linhas.
+
+Ao clicar, abra um menu lateral ou suspenso contendo:
+
+- Início.
+- Como funciona.
+- Sobre.
+
+O menu deve possuir animação suave, opção de fechamento e ser fechado automaticamente ao selecionar uma página.
+
+## 6. Página inicial
+
+A página inicial deve ser simples, centralizada e direcionada à ação principal do produto.
+
+Apresente:
+
+- Ícone de escudo.
+- Título: Antes de confiar, confirme.
+- Subtítulo: Verifique informações suspeitas de forma simples e rápida.
+- Título da seção: O que você deseja verificar?
+
+Crie seis cards interativos.
+
+### Site ou link
+
+Ícone: Link.
+
+Descrição: Confira um endereço suspeito.
+
+### Mensagem
+
+Ícone: MessageCircle.
+
+Descrição: Analise uma mensagem recebida.
+
+### Pix ou QR Code
+
+Ícone: QrCode.
+
+Descrição: Confira dados de pagamento.
+
+### Documento
+
+Ícone: FileText.
+
+Descrição: Verifique um arquivo recebido.
+
+### Telefone
+
+Ícone: Phone.
+
+Descrição: Confira um número de contato.
+
+### Empresa
+
+Ícone: Building2.
+
+Descrição: Consulte uma empresa.
+
+Abaixo dos seis cards, adicione uma opção complementar:
+
+**Verificar código de autenticidade**
+
+Utilize um ícone de escudo ou selo de confirmação.
+
+Inclua também um aviso discreto:
+
+**Segurança em primeiro lugar.**
+
+Não informe senhas ou dados bancários.
+
+Não exija login ou cadastro para realizar uma verificação básica.
+
+## 7. Página de verificação de site ou link
+
+Crie uma página específica para analisar endereços de sites.
+
+Apresente:
+
+- Botão de voltar.
+- Ícone de link.
+- Título: Verificar site ou link.
+- Texto explicativo.
+- Campo de URL.
+- Botão para colar conteúdo da área de transferência, quando autorizado.
+- Botão Verificar agora.
+
+Placeholder:
+
+https://exemplo.com
+
+Valide o formato da URL antes de enviar para análise.
+
+Não abra automaticamente o endereço suspeito no navegador.
+
+Prepare a estrutura para futuras consultas de reputação, domínio, certificados, canais oficiais e outros sinais de risco.
+
+## 8. Página de verificação de mensagens
+
+Crie uma página específica para mensagens recebidas por WhatsApp, SMS, e-mail ou redes sociais.
+
+Apresente:
+
+- Ícone de mensagem.
+- Título: Verificar mensagem.
+- Caixa de texto multilinha.
+- Botão para colar mensagem.
+- Contador de caracteres.
+- Botão Verificar agora.
+
+Placeholder:
+
+Cole ou digite a mensagem suspeita aqui...
+
+A área de texto deve ser confortável para mensagens longas.
+
+Oriente o usuário a remover senhas, dados pessoais desnecessários e informações bancárias sensíveis.
+
+Prepare a estrutura para análise de sinais de engenharia social, urgência, falsificação de identidade, solicitações suspeitas e links presentes no texto.
+
+## 9. Página de verificação de Pix ou QR Code
+
+Crie uma interface com três métodos de entrada selecionáveis por abas.
+
+### Método 1 — Pix copia e cola
+
+- Campo para inserir chave Pix ou código Pix copia e cola.
+- Botão para colar.
+- Botão Verificar agora.
+
+Diferencie uma chave Pix de um código de pagamento completo.
+
+### Método 2 — Escanear com câmera
+
+- Solicite autorização para utilizar a câmera.
+- Exiba uma área de visualização.
+- Adicione uma moldura indicando onde posicionar o QR Code.
+- Utilize uma biblioteca compatível com leitura de QR Code.
+- Ao identificar um código, apresente seu conteúdo para confirmação.
+- Permita iniciar a verificação.
+- Permita cancelar ou trocar o método.
+
+A câmera deve funcionar em dispositivos compatíveis, mediante autorização e contexto seguro HTTPS.
+
+Caso a câmera não esteja disponível, ofereça a opção de utilizar uma imagem.
+
+Encerre o acesso à câmera ao sair da página.
+
+### Método 3 — Enviar imagem
+
+- Área de seleção de imagem.
+- Botão Procurar imagem.
+- Suporte aos formatos JPG e PNG.
+- Pré-visualização do arquivo.
+- Identificação do QR Code presente na imagem.
+- Opção para remover ou substituir a imagem.
+- Botão Verificar agora.
+
+Nunca realize pagamentos ou transferências pela plataforma. O Confirme apenas analisa informações.
+
+Não afirme que uma chave Pix ou um beneficiário foi validado sem uma fonte autorizada que sustente essa conclusão.
+
+## 10. Página de verificação de documentos
+
+Não utilize uma caixa de texto como método principal de entrada.
+
+Crie uma área de upload profissional com:
+
+- Ícone de arquivo ou upload.
+- Título: Selecione o documento.
+- Área de arrastar e soltar arquivos no desktop.
+- Botão Procurar arquivo.
+- Suporte inicial a PDF, JPG e PNG.
+- Limite de tamanho configurável.
+- Exibição do nome, extensão e tamanho do arquivo.
+- Botão para remover ou substituir.
+- Barra de progresso, quando aplicável.
+- Botão Verificar documento.
+
+Prepare a estrutura para futuras análises de textos, assinaturas digitais, links, QR Codes, metadados e indícios de adulteração.
+
+Valide os arquivos recebidos e não execute conteúdos ativos presentes nos documentos.
+
+## 11. Página de verificação de telefone
+
+Apresente:
+
+- Ícone de telefone.
+- Título: Verificar telefone.
+- Seletor de código do país, com Brasil (+55) como padrão.
+- Campo de telefone com máscara.
+- Botão Verificar agora.
+
+Exemplo:
+
+(11) 99999-9999
+
+Prepare a estrutura para consultar números associados a canais empresariais oficiais e outras fontes autorizadas de reputação.
+
+Não exponha dados privados de proprietários de números telefônicos.
+
+## 12. Página de verificação de empresa
+
+Apresente duas formas de pesquisa:
+
+- Nome da empresa.
+- CNPJ.
+
+O usuário deve conseguir alternar entre os métodos.
+
+Apresente:
+
+- Campo de pesquisa.
+- Máscara de CNPJ, quando selecionada essa opção.
+- Botão Consultar empresa.
+
+Prepare a interface de resultado para apresentar, quando houver fonte disponível:
+
+- Razão social.
+- Nome fantasia.
+- CNPJ.
+- Situação cadastral.
+- Data de abertura.
+- Canais oficiais conhecidos.
+- Evidências encontradas.
+- Recomendações.
+
+Deixe claro que uma empresa possuir CNPJ ativo não significa que uma comunicação, oferta ou investimento seja legítimo.
+
+## 13. Página de verificação de autenticidade
+
+Crie uma página para verificar códigos associados a comunicações oficiais emitidas por empresas participantes.
+
+Apresente:
+
+- Ícone de escudo.
+- Campo de código de verificação.
+- Botão para colar código.
+- Botão Verificar autenticidade.
+
+Prepare a estrutura para futuras consultas de registros de emissão e validações de assinaturas digitais.
+
+Uma assinatura válida deve comprovar somente a origem e a integridade da comunicação dentro do modelo de verificação adotado.
+
+## 14. Processamento da análise
+
+Crie um componente reutilizável de carregamento.
+
+Apresente uma animação discreta com um escudo e as possíveis etapas:
+
+- Recebendo informações.
+- Consultando evidências.
+- Avaliando sinais de risco.
+- Preparando resultado.
+
+Adapte as etapas ao tipo de verificação.
+
+Não apresente etapas como concluídas se elas não tiverem sido realmente executadas.
+
+Implemente tratamento de erros, indisponibilidade de serviços e falhas de conexão.
+
+## 15. Página de resultado
+
+A página de resultado é uma das partes mais importantes da aplicação.
+
+Crie um componente reutilizável que adapte seu conteúdo ao tipo de verificação e ao resultado recebido.
+
+Existem três estados principais.
+
+### Origem verificada
+
+Cor: verde.
+
+Ícone: ShieldCheck.
+
+Descrição:
+
+Autenticidade comprovada dentro do escopo da consulta.
+
+Explique quais evidências sustentam a confirmação de origem.
+
+Nunca utilize o termo Seguro como garantia absoluta.
+
+### Inconclusivo
+
+Cor: âmbar.
+
+Ícone: CircleHelp ou ShieldQuestion.
+
+Descrição:
+
+Não há informações suficientes para confirmar a origem.
+
+Oriente o usuário a procurar canais oficiais independentes.
+
+### Alto risco de fraude
+
+Cor: vermelho.
+
+Ícone: ShieldAlert.
+
+Descrição:
+
+Identificamos sinais suspeitos nesta comunicação.
+
+Exemplos de evidências demonstrativas:
+
+- Endereço diferente do domínio oficial da empresa.
+- Solicitação de pagamento urgente.
+- Não foi possível confirmar a origem da mensagem.
+
+Recomendação:
+
+Não realize o pagamento. Entre em contato com a empresa por um canal oficial independente.
+
+### Estrutura dos resultados
+
+Cada resultado deve apresentar:
+
+1. Tipo de verificação realizada.
+2. Status principal.
+3. Resumo da análise.
+4. Seção O que encontramos?
+5. Evidências identificadas.
+6. Fontes consultadas, quando disponíveis.
+7. Limitações da análise.
+8. Nossa recomendação.
+9. Botão Realizar nova verificação.
+
+Os conteúdos devem ser dinâmicos, de acordo com o tipo de análise.
+
+Evite porcentagens de segurança arbitrárias ou resultados que transmitam falsa certeza.
+
+## 16. Página Como funciona
+
+Crie uma página explicativa profissional e responsiva.
+
+Título principal:
+
+**Da dúvida à decisão**
+
+Subtítulo:
+
+O resultado deve ser compreensível e indicar uma ação segura.
+
+Crie um fluxograma visual inspirado no Figma, utilizando cards, setas e elementos HTML ou SVG responsivos.
+
+### Fluxograma
+
+Etapa 1 — Receber uma comunicação
+
+WhatsApp, SMS, e-mail ou rede social.
+
+↓
+
+Etapa 2 — Enviar ao Confirme
+
+Colar um link, uma mensagem, um código ou enviar um arquivo.
+
+↓
+
+Etapa 3 — Consultar evidências
+
+Comparar canais oficiais, validar autenticidade quando possível e avaliar sinais de risco.
+
+↓
+
+Dividir o fluxo em três possíveis resultados:
+
+**Origem verificada**
+
+Há evidência de origem oficial. Não garante que toda ação seja segura.
+
+**Inconclusivo**
+
+Não há evidência suficiente. Confirme por outro canal.
+
+**Alto risco**
+
+Há sinais relevantes de fraude. Evite prosseguir.
+
+Os três resultados devem convergir para a etapa final.
+
+↓
+
+Etapa 4 — Orientar em português simples
+
+Explicar as evidências, indicar limites da análise e oferecer o próximo passo seguro.
+
+No desktop, organize os três resultados lado a lado.
+
+No mobile, adapte o diagrama verticalmente, deixando evidente que os três resultados são possibilidades alternativas.
+
+### Metodologia de cada verificação
+
+Abaixo do fluxograma, crie uma seção com o título:
+
+**Como cada verificação é pesquisada**
+
+Crie sete seções ou accordions:
+
+- Site ou link.
+- Mensagem.
+- Pix ou QR Code.
+- Documento.
+- Telefone.
+- Empresa.
+- Autenticidade.
+
+Cada seção deve possuir espaço para:
+
+- Descrição da metodologia.
+- Fontes consultadas.
+- Critérios de análise.
+- Limitações.
+- Informações complementares.
+
+Deixe os conteúdos em uma estrutura de dados separada para facilitar o preenchimento posterior pela equipe.
+
+Não invente fontes, APIs ou metodologias que ainda não foram implementadas.
+
+## 17. Página Sobre
+
+Desenvolva uma landing page institucional profissional para apresentar o Confirme como um projeto de segurança digital comprometido com a proteção das pessoas.
+
+Essa página deve transmitir credibilidade, confiança e responsabilidade.
+
+### Hero institucional
+
+Utilize fundo verde-escuro, textos claros, uma ilustração vetorial minimalista relacionada à proteção digital e espaçamentos amplos.
+
+Título:
+
+**Confiança começa com informação.**
+
+Subtítulo:
+
+O Confirme nasce para ajudar pessoas a tomar decisões mais conscientes diante de mensagens, pagamentos e comunicações suspeitas.
+
+Botão:
+
+Conheça nossas ferramentas.
+
+### Nossa missão
+
+Democratizar o acesso à segurança digital, reduzindo a distância entre a dúvida e uma decisão informada.
+
+Acreditamos que todas as pessoas devem ter acesso a ferramentas que auxiliem na identificação de riscos, independentemente de idade ou conhecimento tecnológico.
+
+### O problema que queremos resolver
+
+**Golpes não escolhem idade ou renda.**
+
+Comunicações falsas, links suspeitos, documentos fraudulentos e pedidos de pagamento podem atingir qualquer pessoa.
+
+O Confirme busca facilitar a verificação dessas informações antes que um erro se transforme em prejuízo financeiro ou pessoal.
+
+### Nossos princípios
+
+Crie cards institucionais com ícones para:
+
+**Acessibilidade**
+
+Segurança digital deve ser compreensível para todas as pessoas.
+
+**Transparência**
+
+Apresentar as evidências e os limites de cada verificação.
+
+**Responsabilidade**
+
+Orientar decisões sem prometer proteção absoluta.
+
+**Privacidade**
+
+Priorizar o tratamento responsável e a minimização de dados pessoais.
+
+**Confiança**
+
+Construir credibilidade por meio de informações verificáveis.
+
+**Inclusão**
+
+Desenvolver uma experiência acessível para diferentes públicos.
+
+### Nosso diferencial
+
+Título:
+
+**Evidências antes de conclusões.**
+
+O Confirme propõe combinar consultas a fontes, confirmação de origem quando possível e análise de sinais de risco.
+
+Mais do que apresentar um alerta, queremos explicar o que foi encontrado, por que isso importa e qual é o próximo passo recomendado.
+
+### Nosso compromisso
+
+Construir um ambiente digital mais consciente, acessível e responsável, no qual as pessoas possam tomar decisões com mais informação.
+
+### Chamada final
+
+Título:
+
+**Antes de confiar, confirme.**
+
+Botão:
+
+Realizar minha primeira verificação.
+
+Apresente o projeto e seus compromissos de forma profissional, sem inventar clientes, parceiros, certificações, estatísticas ou resultados já alcançados.
+
+## 18. Rodapé obrigatório
+
+Em todas as páginas, adicione a seguinte mensagem exatamente como está escrita:
+
+“Regra de confiança: ausência de alerta não significa segurança. Uma assinatura válida comprova a origem da comunicação dentro do modelo adotado, não a legitimidade de qualquer investimento.”
+
+Essa mensagem deve permanecer próxima ao rodapé.
+
+Utilize:
+
+- Fonte menor, mas legível.
+- Cor neutra.
+- Ícone de informação discreto.
+- Linha divisória.
+- Alinhamento centralizado.
+- Espaçamento adequado.
+
+O aviso deve ser perceptível, porém não deve competir visualmente com a funcionalidade principal da página.
+
+A assinatura do rodapé deve ser:
+
+**Confirme © 2026 · Autora: Gisele**
+
+## 19. Organização do projeto
+
+Utilize uma estrutura semelhante a:
+
+    src/
+    ├── assets/
+    ├── components/
+    │   ├── layout/
+    │   │   ├── Header.tsx
+    │   │   ├── Footer.tsx
+    │   │   └── MobileMenu.tsx
+    │   ├── ui/
+    │   │   ├── Button.tsx
+    │   │   ├── Input.tsx
+    │   │   ├── TextArea.tsx
+    │   │   ├── FileUpload.tsx
+    │   │   └── Card.tsx
+    │   └── verification/
+    │       ├── VerificationCard.tsx
+    │       ├── VerificationLayout.tsx
+    │       ├── QRScanner.tsx
+    │       ├── LoadingAnalysis.tsx
+    │       └── ResultCard.tsx
+    ├── pages/
+    │   ├── Home.tsx
+    │   ├── About.tsx
+    │   ├── HowItWorks.tsx
+    │   ├── Results.tsx
+    │   └── verification/
+    │       ├── VerifyLink.tsx
+    │       ├── VerifyMessage.tsx
+    │       ├── VerifyPix.tsx
+    │       ├── VerifyDocument.tsx
+    │       ├── VerifyPhone.tsx
+    │       ├── VerifyCompany.tsx
+    │       └── VerifyAuthenticity.tsx
+    ├── services/
+    ├── hooks/
+    ├── types/
+    ├── mocks/
+    ├── data/
+    ├── utils/
+    ├── App.tsx
+    └── main.tsx
+
+## 20. Rotas
+
+Configure o React Router com as seguintes rotas:
+
+- /
+- /verificar/link
+- /verificar/mensagem
+- /verificar/pix
+- /verificar/documento
+- /verificar/telefone
+- /verificar/empresa
+- /verificar/autenticidade
+- /resultado
+- /como-funciona
+- /sobre
+
+Inclua uma página de erro 404 personalizada.
+
+## 21. Integração futura com o back-end
+
+Crie uma camada de serviços responsável por centralizar as chamadas à API.
+
+Prepare serviços separados para cada modalidade:
+
+- verifyLink
+- verifyMessage
+- verifyPix
+- verifyDocument
+- verifyPhone
+- verifyCompany
+- verifyAuthenticity
+
+Padronize as respostas utilizando uma interface TypeScript que contenha:
+
+- Identificador da análise.
+- Tipo de verificação.
+- Status.
+- Título.
+- Resumo.
+- Evidências.
+- Fontes.
+- Limitações.
+- Recomendações.
+- Data da análise.
+- Indicador de resultado demonstrativo.
+
+Os possíveis status devem ser:
+
+- verified
+- inconclusive
+- high_risk
+
+Utilize variáveis de ambiente para configurar a URL da API.
+
+Não armazene chaves privadas ou segredos no front-end.
+
+## 22. Funcionamento inicial do MVP
+
+Nesta primeira etapa, priorize a construção completa do front-end.
+
+Implemente:
+
+- Navegação funcional.
+- Responsividade.
+- Validação de formulários.
+- Seleção e pré-visualização de arquivos.
+- Leitura de QR Codes, quando tecnicamente disponível.
+- Estados de carregamento.
+- Tratamento de erros.
+- Componentes de resultado.
+- Páginas institucionais.
+- Dados demonstrativos para testar as interfaces.
+
+Enquanto não houver um back-end real, utilize mocks separados para simular respostas.
+
+Toda análise simulada deve ser claramente identificada como demonstrativa.
+
+Não classifique uma informação real como legítima ou fraudulenta utilizando apenas dados fictícios.
+
+## 23. Acessibilidade
+
+O público do Confirme inclui idosos e pessoas com pouca familiaridade com tecnologia.
+
+Por isso:
+
+- Utilize linguagem simples.
+- Mantenha botões grandes.
+- Ofereça contraste adequado.
+- Utilize labels em todos os campos.
+- Permita navegação pelo teclado.
+- Apresente indicadores de foco.
+- Utilize atributos ARIA quando necessário.
+- Não dependa exclusivamente das cores para comunicar riscos.
+- Respeite preferências de movimento reduzido.
+- Exiba mensagens de erro compreensíveis.
+
+O usuário deve conseguir iniciar uma verificação sem dificuldades e sem cadastro obrigatório.
+
+## 24. Identidade e autoria
+
+O projeto deve possuir identidade própria.
+
+- Nome do produto: Confirme.
+- Autora: Gisele.
+- Preserve a identidade visual definida no Figma.
+- Não adicione marcas-d'água ou badges promocionais de ferramentas de geração.
+- Não adicione assinaturas promocionais de plataformas de IA.
+- Remova referências promocionais desnecessárias de templates, componentes e páginas.
+- Preserve avisos legais e licenças obrigatórias de bibliotecas e dependências.
+- Utilize Confirme como nome da aplicação, título das páginas e identidade do projeto.
+- Não falsifique históricos ou metadados técnicos de autoria.
+
+Crie um favicon próprio utilizando um escudo com símbolo de confirmação.
+
+## 25. Critérios de entrega
+
+Entregue uma aplicação web com aparência profissional, navegável, responsiva e preparada para integração futura com o back-end.
+
+Antes de finalizar:
+
+- Teste todas as rotas.
+- Teste as resoluções mobile, tablet e desktop.
+- Verifique possíveis sobreposições.
+- Verifique o funcionamento do menu mobile.
+- Teste os campos de entrada.
+- Teste a seleção de arquivos.
+- Teste os estados de resultado.
+- Valide a posição do rodapé.
+- Verifique a consistência visual com o Figma.
+- Corrija erros de TypeScript.
+- Garanta que o projeto compile corretamente.
+
+Não transforme o projeto em um dashboard administrativo genérico. O Confirme deve ser uma plataforma pública de segurança digital, simples, acessível e centrada no usuário.
+
+O resultado final deve apresentar a aparência de um produto profissional, com potencial para evoluir de um MVP de Hackathon para uma plataforma real de segurança digital.

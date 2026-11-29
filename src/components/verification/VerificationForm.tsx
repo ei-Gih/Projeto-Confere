@@ -1,0 +1,367 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft, Clipboard, LockKeyhole } from "lucide-react";
+
+import { verifications } from "../../data/verifications";
+import { DEMO_MODE } from "../../config";
+import { useVerification } from "../../hooks/useVerification";
+import {
+  cnpjMask,
+  phoneMask,
+  pixKind,
+  validateInput,
+} from "../../utils/validation";
+import { FileUpload } from "../ui/FileUpload";
+import { QRScanner } from "./QRScanner";
+import { LoadingAnalysis } from "./LoadingAnalysis";
+import type { VerificationType } from "../../types/verification";
+export function VerificationForm({ type }: { type: VerificationType }) {
+  const definition = verifications.find((v) => v.type === type)!;
+  const Icon = definition.icon;
+  const [value, setValue] = useState("");
+  const [file, setFile] = useState<File>();
+  const [method, setMethod] = useState(
+    type === "empresa" ? "nome" : type === "telefone" ? "+55" : "colar",
+  );
+  const [reading, setReading] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [notice, setNotice] = useState("");
+  const { loading, error, setError, submit } = useVerification(type);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const decodeId = useRef(0);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+  useEffect(
+    () => () => {
+      decodeId.current++;
+    },
+    [],
+  );
+  function changeMethod(next: string) {
+    decodeId.current++;
+    setReading(false);
+    setMethod(next);
+    setValue("");
+    setFile(undefined);
+    setError("");
+    setConfirmed(false);
+    setNotice("");
+  }
+  async function paste() {
+    try {
+      setValue((await navigator.clipboard.readText()).slice(0, 10000));
+      setNotice("Conteúdo colado. Confira antes de continuar.");
+      setError("");
+    } catch {
+      setError(
+        "Não foi possível acessar a área de transferência. Cole manualmente no campo.",
+      );
+    }
+    inputRef.current?.focus();
+  }
+  async function readImage(next?: File) {
+    setFile(next);
+    setValue("");
+    setConfirmed(false);
+    const id = ++decodeId.current;
+    setReading(false);
+    if (!next) return;
+    setReading(true);
+    const url = URL.createObjectURL(next);
+    try {
+      const { BrowserQRCodeReader } = await import("@zxing/browser");
+      const result = await new BrowserQRCodeReader().decodeFromImageUrl(url);
+      if (id === decodeId.current) {
+        setValue(result.getText());
+        setError("");
+      }
+    } catch {
+      if (id === decodeId.current)
+        setError(
+          "Nenhum QR Code legível foi encontrado. Tente uma imagem mais nítida ou cole o código.",
+        );
+    } finally {
+      URL.revokeObjectURL(url);
+      if (id === decodeId.current) setReading(false);
+    }
+  }
+  const qrMethod = type === "pix" && method !== "colar";
+  const label =
+    type === "empresa"
+      ? method === "cnpj"
+        ? "CNPJ"
+        : "Nome da empresa"
+      : definition.label;
+  const placeholder =
+    type === "empresa" && method === "cnpj"
+      ? "00.000.000/0000-00"
+      : definition.placeholder;
+  const action =
+    type === "documento"
+      ? "Verificar documento"
+      : type === "empresa"
+        ? "Consultar empresa"
+        : type === "autenticidade"
+          ? "Verificar autenticidade"
+          : "Verificar agora";
+  return (
+    <div className="verification-page container">
+      <div className="verification-wrap">
+        <Link to="/" className="back-link">
+          <ChevronLeft size={18} /> Voltar ao início
+        </Link>
+        <section className="form-card">
+          <div className="form-heading">
+            <span className="icon-tile large">
+              <Icon size={28} />
+            </span>
+            <h1>{definition.title}</h1>
+            <p>{definition.description}</p>
+          </div>
+          {loading ? (
+            <LoadingAnalysis />
+          ) : (
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                const problem = validateInput(type, value, method, file);
+                if (problem) {
+                  setError(problem);
+                  return;
+                }
+                if (qrMethod && !confirmed) {
+                  setError(
+                    "Confirme o conteúdo lido do QR Code antes de continuar.",
+                  );
+                  return;
+                }
+                void submit({ value, method, file });
+              }}
+            >
+              {type === "empresa" && (
+                <div
+                  className="tabs"
+                  role="group"
+                  aria-label="Forma de pesquisa"
+                >
+                  {[
+                    ["nome", "Nome da empresa"],
+                    ["cnpj", "CNPJ"],
+                  ].map(([key, name]) => (
+                    <button
+                      type="button"
+                      key={key}
+                      aria-pressed={method === key}
+                      onClick={() => changeMethod(key)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {type === "pix" && (
+                <div
+                  className="tabs"
+                  role="group"
+                  aria-label="Método de entrada"
+                >
+                  {[
+                    ["colar", "Copia e cola"],
+                    ["camera", "Câmera"],
+                    ["imagem", "Enviar imagem"],
+                  ].map(([key, name]) => (
+                    <button
+                      type="button"
+                      key={key}
+                      aria-pressed={method === key}
+                      onClick={() => changeMethod(key)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {type === "documento" ? (
+                <FileUpload file={file} onChange={setFile} onError={setError} />
+              ) : (
+                <>
+                  {type === "pix" && method === "camera" && (
+                    <QRScanner
+                      onRead={(text) => {
+                        setValue(text);
+                        setConfirmed(false);
+                        setError("");
+                      }}
+                    />
+                  )}
+                  {type === "pix" && method === "imagem" && (
+                    <FileUpload
+                      file={file}
+                      onChange={(next) => void readImage(next)}
+                      imageOnly
+                      onError={setError}
+                    />
+                  )}
+                  {reading && <p role="status">Lendo o QR Code da imagem…</p>}
+                  {(!qrMethod || value) && (
+                    <div className="field">
+                      <label htmlFor="verification-input">
+                        {qrMethod ? "Conteúdo identificado no QR Code" : label}
+                      </label>
+                      <div className="input-row">
+                        {type === "telefone" && (
+                          <>
+                            <label className="sr-only" htmlFor="country">
+                              Código do país
+                            </label>
+                            <select
+                              id="country"
+                              value={method}
+                              onChange={(e) => changeMethod(e.target.value)}
+                            >
+                              <option value="+55">BR +55</option>
+                              <option value="+351">PT +351</option>
+                              <option value="+1">EUA +1</option>
+                              <option value="+54">AR +54</option>
+                            </select>
+                          </>
+                        )}
+                        {type === "mensagem" ? (
+                          <textarea
+                            id="verification-input"
+                            rows={7}
+                            maxLength={10000}
+                            value={value}
+                            placeholder={placeholder}
+                            aria-invalid={!!error}
+                            aria-describedby={`field-help ${error ? "form-error" : ""}`}
+                            onChange={(e) => {
+                              setValue(e.target.value);
+                              setError("");
+                            }}
+                          />
+                        ) : (
+                          <input
+                            ref={inputRef}
+                            id="verification-input"
+                            type={
+                              type === "telefone"
+                                ? "tel"
+                                : type === "link"
+                                  ? "url"
+                                  : "text"
+                            }
+                            inputMode={
+                              type === "empresa" && method === "cnpj"
+                                ? "numeric"
+                                : undefined
+                            }
+                            autoComplete="off"
+                            spellCheck={false}
+                            maxLength={10000}
+                            value={value}
+                            readOnly={qrMethod}
+                            placeholder={placeholder}
+                            aria-invalid={!!error}
+                            aria-describedby={`field-help ${error ? "form-error" : ""}`}
+                            onChange={(e) => {
+                              setError("");
+                              setValue(
+                                type === "telefone" && method === "+55"
+                                  ? phoneMask(e.target.value)
+                                  : type === "empresa" && method === "cnpj"
+                                    ? cnpjMask(e.target.value)
+                                    : e.target.value,
+                              );
+                            }}
+                          />
+                        )}
+                      </div>
+                      <div className="field-tools">
+                        {["link", "mensagem", "pix", "autenticidade"].includes(
+                          type,
+                        ) &&
+                          !qrMethod && (
+                            <button
+                              className="text-button"
+                              type="button"
+                              onClick={() => void paste()}
+                            >
+                              <Clipboard size={16} /> Colar{" "}
+                              {type === "mensagem" ? "mensagem" : "conteúdo"}
+                            </button>
+                          )}
+                        {type === "mensagem" && (
+                          <small>
+                            {value.length.toLocaleString("pt-BR")} / 10.000
+                            caracteres
+                          </small>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {type === "pix" && value && (
+                    <p className="input-hint">
+                      {pixKind(value)}. A identificação do formato não comprova
+                      autenticidade.
+                    </p>
+                  )}
+                  {qrMethod && value && (
+                    <label className="checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={confirmed}
+                        onChange={(e) => setConfirmed(e.target.checked)}
+                      />{" "}
+                      Conferi o conteúdo lido e desejo continuar.
+                    </label>
+                  )}
+                </>
+              )}
+              <p id="field-help" className="field-help">
+                {definition.help}
+              </p>
+              {notice && (
+                <p className="input-hint" role="status">
+                  {notice}
+                </p>
+              )}
+              {error && (
+                <p
+                  id="form-error"
+                  ref={errorRef}
+                  tabIndex={-1}
+                  className="error"
+                  role="alert"
+                >
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="button primary full"
+                disabled={
+                  reading || loading || (qrMethod && (!value || !confirmed))
+                }
+              >
+                {action}
+              </button>
+              {DEMO_MODE && (
+                <p className="demo-note">
+                  Modo demonstrativo · Nenhum dado enviado a servidores. O
+                  resultado será um exemplo, sem análise real.
+                </p>
+              )}
+            </form>
+          )}
+        </section>
+        <p className="privacy-note">
+          <LockKeyhole size={16} /> Não informe senhas ou dados bancários.
+        </p>
+      </div>
+    </div>
+  );
+}
