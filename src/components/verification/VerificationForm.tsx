@@ -21,7 +21,7 @@ export function VerificationForm({ type }: { type: VerificationType }) {
   const [value, setValue] = useState("");
   const [file, setFile] = useState<File>();
   const [method, setMethod] = useState(
-    type === "empresa" ? "nome" : type === "telefone" ? "+55" : "colar",
+    type === "empresa" ? "cnpj" : type === "telefone" ? "+55" : "colar",
   );
   const [reading, setReading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -121,9 +121,7 @@ export function VerificationForm({ type }: { type: VerificationType }) {
             <p>{definition.description}</p>
           </div>
           {loading ? (
-            <LoadingAnalysis
-              demonstrative={!usesRealVerification(type, method)}
-            />
+            <LoadingAnalysis />
           ) : (
             <form
               noValidate
@@ -340,16 +338,14 @@ export function VerificationForm({ type }: { type: VerificationType }) {
               <button
                 type="submit"
                 className="button primary full"
-                disabled={
-                  reading || loading || (qrMethod && (!value || !confirmed))
-                }
+                disabled={reading || loading}
               >
                 {action}
               </button>
               {!usesRealVerification(type, method) ? (
                 <p className="demo-note">
-                  Modo demonstrativo · Nenhum dado enviado a servidores. O
-                  resultado será um exemplo, sem análise real.
+                  Consulta indisponível. Nenhuma API está habilitada para esta
+                  opção.
                 </p>
               ) : (
                 <p className="demo-note">

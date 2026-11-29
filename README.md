@@ -16,19 +16,19 @@ Abra a URL local exibida pelo Vite. Para produção: `npm run build`. Para confe
 
 ## Stack e organização
 
-React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter local e ZXing para leitura de QR Code. Páginas em `src/pages`, componentes em `src/components`, conteúdo em `src/data`, serviços REST em `src/services`, hooks em `src/hooks`, tipos em `src/types`, demonstrações em `src/mocks` e validações em `src/utils`. As sete modalidades usam um formulário reutilizável configurado por tipo, sem duplicação de páginas equivalentes.
+React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter local e ZXing para leitura de QR Code. Páginas em `src/pages`, componentes em `src/components`, conteúdo em `src/data`, serviços REST em `src/services`, hooks em `src/hooks`, tipos em `src/types` e validações em `src/utils`. As sete modalidades usam um formulário reutilizável configurado por tipo, sem duplicação de páginas equivalentes.
 
 ## Escopo do MVP
 
 As rotas `/`, `/verificar/link`, `/verificar/mensagem`, `/verificar/pix`, `/verificar/documento`, `/verificar/telefone`, `/verificar/empresa`, `/verificar/autenticidade`, `/resultado`, `/como-funciona`, `/sobre` e 404 estão implementadas.
 
-Sem API configurada, **todas as respostas são exemplos fictícios**, por padrão inconclusivos. O seletor de resultados demonstra os três estados sem classificar o conteúdo fornecido. Nenhum dado da verificação é enviado, persistido ou registrado em logs pela aplicação nesse modo. A navegação mantém o resultado apenas no estado da sessão da página; uma entrada direta sem resultado oferece iniciar nova consulta.
+Sem API configurada, nenhuma consulta gera resultado. A página de resultados aceita apenas respostas reais da API.
 
 Arquivos são validados por extensão, assinatura inicial e tamanho (10 MB por padrão). Imagens têm pré-visualização local; PDFs não são executados nem exibidos em iframe. OCR, verificação de assinatura, análise de malware e reputação seguem fora do MVP. A câmera para leitura local de QR Code exige HTTPS ou localhost, permissão e hardware compatível.
 
 ## Consulta de CNPJ
 
-Para habilitar a consulta local, copie `.env.example` para `.env.local`, defina `VITE_API_BASE_URL=/api`, execute `npm run dev:api` e, em outro terminal, `npm run dev`. O Vite encaminha `POST /api/verify/empresa` ao servidor em `127.0.0.1:8787`. A consulta aceita CNPJ numérico e alfanumérico, com ou sem máscara. A busca por nome e as demais modalidades continuam demonstrativas.
+Para consultar CNPJ localmente, execute `npm run dev:api` e, em outro terminal, `npm run dev`. A rota `/api` é usada por padrão. Os botões continuam clicáveis nas opções sem integração e exibem a indisponibilidade após a validação. O Vite encaminha `POST /api/verify/empresa` ao servidor em `127.0.0.1:8787`. A consulta aceita CNPJ numérico e alfanumérico, com ou sem máscara. A busca por nome e as demais modalidades ficam indisponíveis.
 
 O formulário envia apenas `value` e `method=cnpj` em multipart. O backend encaminha somente o CNPJ normalizado à BrasilAPI, com o User-Agent fixo `Confere/0.2.0 (verificação de CNPJ; sem dados pessoais)`, sem imitar navegador. A fonte tem prazo de 5 segundos e limite de 256 KiB por resposta. O servidor usa cache em memória por até 60 segundos, sem gravar consultas ou registrar entradas em logs. O cliente usa o contrato `VerificationResult` em `src/types/verification.ts` e o limite de 20 segundos. Variáveis `VITE_*` são públicas.
 

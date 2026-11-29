@@ -97,11 +97,11 @@ export const methodology = verifications.map((v) => ({
       : v.type === "pix"
         ? "Leitura local de QR Codes por câmera ou imagem e identificação do formato de entrada. Não há consulta de beneficiário."
         : "Validação local do preenchimento e, quando aplicável, do formato informado.",
-  sources: "Nenhuma fonte externa integrada no modo demonstrativo.",
-  criteria:
-    "As respostas de demonstração são exemplos fixos, independentes do conteúdo enviado.",
-  limitations:
-    "Não é possível confirmar origem ou avaliar fraude com esta demonstração.",
-  additional:
-    "A camada de serviços está preparada para uma futura API REST com evidências e fontes identificadas.",
+  sources:
+    v.type === "empresa"
+      ? "BrasilAPI para consulta por CNPJ."
+      : "Nenhuma fonte externa integrada.",
+  criteria: "O resultado depende dos dados retornados pela API habilitada.",
+  limitations: "Sem uma integração disponível, a consulta não gera resultado.",
+  additional: "Dados cadastrais não comprovam a legitimidade de uma oferta.",
 }));

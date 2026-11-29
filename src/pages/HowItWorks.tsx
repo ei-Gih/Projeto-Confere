@@ -18,8 +18,7 @@ export function HowItWorks() {
       </header>
       <section className="flow" aria-label="Fluxo proposto de verificação">
         <p className="demo-note">
-          Fluxo previsto para a plataforma. Neste MVP, as consultas são
-          demonstrativas.
+          O Confere consulta dados cadastrais por CNPJ quando a API está habilitada.
         </p>
         {[
           {

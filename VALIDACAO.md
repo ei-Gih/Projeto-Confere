@@ -25,6 +25,6 @@
 - Upload e leitura de QR Code por imagem: implementação presente, mas teste interativo interrompido por expiração da sessão da ferramenta de navegador.
 - Câmera: requer teste em hardware e permissão do usuário.
 - Revisão visual completa de todas as telas em todos os tamanhos e reconferência visual do ajuste de upload.
-- Reputação, assinatura e análise de documentos seguem demonstrativas.
+- Reputação, assinatura e análise de documentos seguem sem integração.
 
-O projeto não deve ser apresentado como serviço real de detecção de fraude enquanto usar os mocks.
+Somente consultas com API habilitada retornam resultados.

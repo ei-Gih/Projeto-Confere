@@ -1,5 +1,4 @@
 import { API_BASE_URL, usesRealVerification } from "../config";
-import { demoResult } from "../mocks/results";
 import type {
   VerificationInput,
   VerificationResult,
@@ -10,20 +9,11 @@ export async function verify(
   input: VerificationInput,
   signal?: AbortSignal,
 ): Promise<VerificationResult> {
+  if (signal?.aborted) throw new DOMException("Cancelado", "AbortError");
   if (!usesRealVerification(type, input.method)) {
-    await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        signal?.removeEventListener("abort", abort);
-        resolve();
-      }, 650);
-      function abort() {
-        clearTimeout(timer);
-        reject(new DOMException("Cancelado", "AbortError"));
-      }
-      if (signal?.aborted) abort();
-      else signal?.addEventListener("abort", abort, { once: true });
-    });
-    return demoResult(type);
+    throw new Error(
+      "Consulta indisponível. Nenhuma API está habilitada para esta opção.",
+    );
   }
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), 20000);
@@ -133,7 +123,7 @@ function isResult(value: unknown): value is VerificationResult {
     ].includes(String(r.type)) &&
     typeof r.status === "string" &&
     ["verified", "inconclusive", "high_risk"].includes(r.status) &&
-    typeof r.demonstrative === "boolean" &&
+    r.demonstrative === false &&
     ["evidence", "limitations", "recommendations"].every(
       (k) =>
         Array.isArray(r[k]) &&

@@ -26,12 +26,6 @@ export function ResultCard({ result }: { result: VerificationResult }) {
   const Icon = icons[result.status];
   return (
     <article className="result-card">
-      {result.demonstrative && (
-        <div className="demo-banner">
-          <strong>Demonstração — exemplo fictício</strong>
-          <span>Este status não se aplica ao conteúdo que você informou.</span>
-        </div>
-      )}
       <div className={`result-heading ${result.status}`}>
         <Icon size={44} />
         <p className="eyebrow">
@@ -68,11 +62,7 @@ export function ResultCard({ result }: { result: VerificationResult }) {
               ))}
             </ul>
           ) : (
-            <p>
-              {result.demonstrative
-                ? "Nenhuma fonte externa consultada nesta demonstração."
-                : "Nenhuma fonte foi informada pelo serviço."}
-            </p>
+            <p>Nenhuma fonte foi informada pelo serviço.</p>
           )}
         </section>
         {result.type === "empresa" && result.company && (
@@ -117,7 +107,7 @@ export function ResultCard({ result }: { result: VerificationResult }) {
           ))}
         </section>
         <p className="result-date">
-          {result.demonstrative ? "Exemplo preparado" : "Análise realizada"} em{" "}
+          Análise realizada em{" "}
           {new Date(result.analyzedAt).toLocaleString("pt-BR")}
         </p>
         <Link to="/" className="button primary full">

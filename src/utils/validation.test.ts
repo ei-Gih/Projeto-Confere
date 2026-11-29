@@ -6,7 +6,6 @@ import {
   cnpjMask,
   validateFile,
 } from "./validation";
-import { demoResult } from "../mocks/results";
 describe("Validações de entrada", () => {
   it("rejeita protocolos executáveis e credenciais em links", () => {
     for (const url of [
@@ -40,13 +39,5 @@ describe("Validações de entrada", () => {
       type: "application/pdf",
     });
     expect(await validateFile(file)).not.toBe("");
-  });
-  it("não aplica exemplos a dados reais", () => {
-    for (const status of ["verified", "inconclusive", "high_risk"] as const) {
-      const result = demoResult("link", status);
-      expect(result.demonstrative).toBe(true);
-      expect(result.sources).toHaveLength(0);
-      expect(result.summary).toContain("não foi classificado");
-    }
   });
 });

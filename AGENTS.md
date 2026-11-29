@@ -23,6 +23,6 @@ Por solicitação explícita de Gisele, toda atualização entregue ou nova vers
 
 Documente contexto, decisões, estrutura de arquivos, rotas, comandos, variáveis públicas, contrato REST, distinção entre real/demonstrativo/planejado, pendências e critérios de aceite. Preserve autoria, licenças e histórico verdadeiro. O PDF é contexto; para modificar a aplicação é necessário também o código-fonte.
 
-Não inclua credenciais, arquivos .env locais, dados pessoais enviados em verificações, node_modules ou segredos em documentos de compartilhamento. Não invente APIs, fontes de reputação, parceiros ou evidências. Sem API real, todos os resultados permanecem demonstrativos e não classificam o conteúdo informado.
+Não inclua credenciais, arquivos .env locais, dados pessoais enviados em verificações, node_modules ou segredos em documentos de compartilhamento. Não invente APIs, fontes de reputação, parceiros ou evidências. Sem API real, a consulta fica indisponível e não gera resultado.
 
 Essas instruções são portáveis, mas nem toda ferramenta lê AGENTS.md automaticamente. Ao transferir o projeto, forneça explicitamente o PDF atual e esta regra à nova IA.

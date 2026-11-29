@@ -1,5 +1,13 @@
 # Histórico documental do Confere
 
+## 2026-11-29 - aplicação 0.2.2 - revisão documental 05
+
+- Restaurados os botões de consulta. CNPJ abre como opção padrão e utiliza /api quando a configuração não foi definida. As modalidades sem integração exibem erro ao tentar consultar e não geram resultados.
+
+## 2026-11-29 - aplicação 0.2.1 - revisão documental 04
+
+- Removidos resultados fictícios e seletor de exemplos. CNPJ continua disponível com a BrasilAPI habilitada. As demais verificações não enviam dados nem geram resultados.
+
 ## 2026-11-29 - aplicação 0.2.0 - revisão documental 03
 
 - O adaptador BrasilAPI passou a enviar o User-Agent fixo `Confere/0.2.0 (verificação de CNPJ; sem dados pessoais)`. Antes, a fonte recusava com HTTP 403 a identificação padrão do Node.

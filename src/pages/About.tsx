@@ -148,7 +148,7 @@ export function About() {
               recomendado.
             </p>
             <p className="field-help">
-              O MVP atual demonstra a experiência. Consultas externas e
+              O Confere já oferece consulta cadastral por CNPJ. Outras consultas e
               validação de autenticidade dependem de integrações futuras.
             </p>
           </div>

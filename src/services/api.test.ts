@@ -107,6 +107,7 @@ describe("verify — resposta malformada", () => {
     ["evidence não é lista de texto", { evidence: [1, 2] }],
     ["analyzedAt inválido", { analyzedAt: "não é data" }],
     ["demonstrative ausente", { demonstrative: undefined }],
+    ["dado fictício", { demonstrative: true }],
     [
       "company com officialChannels inválido",
       { company: { officialChannels: "x" } },
@@ -239,45 +240,6 @@ describe("verify — erro de fonte e de rede", () => {
   });
 });
 
-describe("verify — modo demonstrativo", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
-
-  it("sem VITE_API_BASE_URL não chama fetch e devolve resultado marcado como demonstrativo", async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    const { verify } = await loadApi("");
-
-    const pending = verify("link", { value: "https://example.com" });
-    await vi.advanceTimersByTimeAsync(650);
-    const result = await pending;
-
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(result.demonstrative).toBe(true);
-    expect(result.type).toBe("link");
-    expect(result.sources).toHaveLength(0);
-  });
-
-  it("no modo demonstrativo, cancelamento antes do fim lança AbortError", async () => {
-    vi.stubGlobal("fetch", vi.fn());
-    const { verify } = await loadApi("");
-
-    const controller = new AbortController();
-    const pending = verify("link", { value: "x" }, controller.signal);
-    const assertion = expect(pending).rejects.toMatchObject({
-      name: "AbortError",
-    });
-    controller.abort();
-    await assertion;
-  });
-});
-
 describe("verify — modalidade e evidência", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -308,23 +270,23 @@ describe("verify — modalidade e evidência", () => {
     },
   );
 
-  it("mantém buscas por nome e modalidades com arquivos no modo local", async () => {
-    vi.useFakeTimers();
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    const { verify } = await loadApi(BASE);
-    const results = Promise.all([
-      verify("empresa", { value: "Exemplo", method: "nome" }),
-      verify("documento", {
-        value: "",
-        file: new File(["exemplo"], "arquivo.pdf"),
-      }),
-    ]);
-    await vi.advanceTimersByTimeAsync(650);
-    expect((await results).map((result) => result.demonstrative)).toEqual([
-      true,
-      true,
-    ]);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+  it.each(["", BASE])(
+    "não envia modalidades sem integração (%s)",
+    async (base) => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      const { verify } = await loadApi(base);
+      await expect(
+        verify("empresa", { value: "Empresa", method: "nome" }),
+      ).rejects.toThrow("Consulta indisponível");
+      await expect(verify("documento", { value: "" })).rejects.toThrow(
+        "Consulta indisponível",
+      );
+      if (!base)
+        await expect(
+          verify("empresa", { value: "11222333000181", method: "cnpj" }),
+        ).rejects.toThrow("Consulta indisponível");
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 });
