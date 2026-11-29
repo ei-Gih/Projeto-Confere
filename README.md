@@ -1,41 +1,270 @@
-# Confirme
+ <div align="center">
 
-**Antes de confiar, confirme.** Plataforma pública de segurança digital. Autora: **Gisele**.
+<img src="assets/logo.png" alt="Confirme — Logo" width="200">
 
-## Executar
+### Antes de confiar, confira.
+##### Verifique antes de clicar ou pagar.
 
-Requer Node.js 22.12 ou superior (Node 24 recomendado).
+<br>
 
-```powershell
-cd C:\Users\Gisele\OneDrive\Documentos\Github\Confere
+[![Acessar aplicação](https://img.shields.io/badge/Acessar%20aplica%C3%A7%C3%A3o-Confirme-164D40?style=for-the-badge)](https://confere-ai.netlify.app) <br>
+[![GitHub](https://img.shields.io/badge/GitHub-Reposit%C3%B3rio-181717?style=for-the-badge&logo=github)](https://github.com/ei-Gih/Projeto-Confere)
+[![Figma](https://img.shields.io/badge/Design-Figma-9747FF?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg)
+
+</div>
+
+---
+
+## 📌 Sobre o projeto
+
+O **Confere** é uma plataforma web desenvolvida para auxiliar pessoas na identificação de possíveis riscos em comunicações digitais, oferecendo ferramentas para verificar informações antes de clicar em links, realizar pagamentos ou compartilhar dados.
+
+A proposta é tornar a segurança digital mais acessível, proporcionando uma experiência simples e intuitiva para pessoas com diferentes níveis de familiaridade com tecnologia.
+
+Por meio de diferentes modalidades de verificação, a plataforma permite inserir informações, consultar exemplos de resultados e compreender os cuidados necessários diante de situações suspeitas.
+
+Mais do que apresentar alertas, o Confere busca incentivar decisões conscientes, colocando a informação e a transparência em primeiro lugar.
+
+## ✨ Funcionalidades
+
+A plataforma reúne sete modalidades de verificação:
+
+| Funcionalidade | Descrição |
+|---|---|
+| 🔗 **Sites e links** | Validação do formato de endereços e identificação de entradas suspeitas. |
+| 💬 **Mensagens** | Interface para inserir e examinar mensagens recebidas por diferentes canais. |
+| 💳 **Pix e QR Code** | Entrada de códigos Pix, leitura de QR Codes por câmera ou imagem. |
+| 📄 **Documentos** | Seleção e validação de arquivos PDF, JPG e PNG. |
+| 📱 **Telefones** | Entrada de números com seleção de código internacional e máscaras. |
+| 🏢 **Empresas** | Consulta por nome empresarial ou CNPJ, com validação do formato. |
+| 🛡️ **Autenticidade** | Interface para verificação de códigos associados a comunicações oficiais. |
+
+### Recursos adicionais
+
+- Interface responsiva para desktop, tablets e dispositivos móveis.
+- Navegação entre páginas com React Router.
+- Leitura de QR Code utilizando câmera ou imagem.
+- Validação de campos e arquivos.
+- Máscaras para telefone e CNPJ.
+- Pré-visualização de imagens selecionadas.
+- Estados de carregamento e tratamento de erros.
+- Apresentação de resultados em três categorias:
+  - Origem verificada.
+  - Inconclusivo.
+  - Alto risco de fraude.
+- Exemplos demonstrativos para exploração da interface.
+
+## 🛠️ Tecnologias utilizadas
+
+O projeto foi desenvolvido utilizando as seguintes tecnologias:
+
+| Tecnologia | Aplicação |
+|---|---|
+| React 19 | Construção da interface e componentes. |
+| TypeScript | Tipagem estática e organização do código. |
+| Vite | Ambiente de desenvolvimento e build. |
+| Tailwind CSS 4 | Estilização da aplicação. |
+| React Router DOM | Gerenciamento de rotas e navegação. |
+| Lucide React | Biblioteca de ícones. |
+| ZXing Browser | Leitura de QR Codes. |
+| Vitest | Testes automatizados. |
+| Prettier | Padronização e formatação do código. |
+
+## 🎨 Design e experiência do usuário
+
+O design e a experiência do usuário (UI/UX) foram desenvolvidos no **Figma**, considerando princípios de acessibilidade, simplicidade, consistência visual e facilidade de navegação.
+
+A interface foi planejada para que o usuário consiga encontrar rapidamente a ferramenta desejada, compreender as informações apresentadas e realizar suas verificações sem a necessidade de cadastro.
+
+**Acesse o projeto de design:**
+
+[Visualizar protótipo e identidade visual no Figma](https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg)
+
+## 📂 Estrutura do projeto
+
+```text
+Projeto-Confere/
+│
+├── assets/
+│   └── logo.png
+│
+├── docs/
+│   ├── BRIEF_ORIGINAL.txt
+│   ├── DOCUMENTACAO.json
+│   ├── Confirme_Documentacao_ATUAL.pdf
+│   └── HISTORICO.md
+│
+├── public/
+│   └── favicon.svg
+│
+├── scripts/
+│   ├── gerar_documentacao.py
+│   └── requirements-docs.txt
+│
+├── src/
+│   ├── components/
+│   │   ├── layout/
+│   │   │   └── Layout.tsx
+│   │   ├── ui/
+│   │   │   └── FileUpload.tsx
+│   │   └── verification/
+│   │       ├── LoadingAnalysis.tsx
+│   │       ├── QRScanner.tsx
+│   │       ├── ResultCard.tsx
+│   │       └── VerificationForm.tsx
+│   │
+│   ├── data/
+│   │   └── verifications.ts
+│   │
+│   ├── hooks/
+│   │   └── useVerification.ts
+│   │
+│   ├── mocks/
+│   │   └── results.ts
+│   │
+│   ├── pages/
+│   │   ├── About.tsx
+│   │   ├── Home.tsx
+│   │   ├── HowItWorks.tsx
+│   │   ├── Results.tsx
+│   │   └── NotFound.tsx
+│   │
+│   ├── services/
+│   │   └── api.ts
+│   │
+│   ├── types/
+│   │   └── verification.ts
+│   │
+│   ├── utils/
+│   │   ├── validation.ts
+│   │   └── validation.test.ts
+│   │
+│   ├── App.tsx
+│   ├── config.ts
+│   ├── main.tsx
+│   └── styles.css
+│
+├── .env.example
+├── .gitignore
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+## ⚙️ Instalação e execução
+
+Para executar o projeto localmente, é necessário ter o [Node.js](https://nodejs.org/) e o npm instalados.
+
+**1. Clone o repositório**
+
+```bash
+git clone https://github.com/ei-Gih/Projeto-Confere.git
+```
+
+**2. Entre na pasta do projeto**
+
+```bash
+cd Projeto-Confere
+```
+
+**3. Instale as dependências**
+
+```bash
 npm install
+```
+
+**4. Configure as variáveis de ambiente**
+
+Crie um arquivo `.env` na raiz do projeto, utilizando o `.env.example` como referência.
+
+```env
+VITE_API_BASE_URL=
+VITE_MAX_UPLOAD_MB=10
+```
+
+**5. Execute a aplicação**
+
+```bash
 npm run dev
 ```
 
-Abra a URL local exibida pelo Vite. Para produção: `npm run build`. Para conferir a compilação: `npm run preview`. Testes de validação: `npm test`.
+A aplicação estará disponível no endereço local informado pelo Vite no terminal.
 
-## Stack e organização
+## 📜 Scripts disponíveis
 
-React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter local e ZXing para leitura de QR Code. Páginas em `src/pages`, componentes em `src/components`, conteúdo em `src/data`, serviços REST em `src/services`, hooks em `src/hooks`, tipos em `src/types`, demonstrações em `src/mocks` e validações em `src/utils`. As sete modalidades usam um formulário reutilizável configurado por tipo, sem duplicação de páginas equivalentes.
+| Comando | Descrição |
+|---|---|
+| `npm run dev` | Inicia o ambiente de desenvolvimento. |
+| `npm run build` | Executa a verificação TypeScript e gera a versão de produção. |
+| `npm run preview` | Executa uma prévia da versão de produção. |
+| `npm run test` | Executa os testes automatizados. |
 
-## Escopo do MVP
+## 🔐 Segurança e privacidade
 
-As rotas `/`, `/verificar/link`, `/verificar/mensagem`, `/verificar/pix`, `/verificar/documento`, `/verificar/telefone`, `/verificar/empresa`, `/verificar/autenticidade`, `/resultado`, `/como-funciona`, `/sobre` e 404 estão implementadas.
+O Confirme adota cuidados importantes durante a entrada e o processamento das informações:
 
-Sem API configurada, **todas as respostas são exemplos fictícios**, por padrão inconclusivos. O seletor de resultados demonstra os três estados sem classificar o conteúdo fornecido. Nenhum dado da verificação é enviado, persistido ou registrado em logs pela aplicação nesse modo. A navegação mantém o resultado apenas no estado da sessão da página; uma entrada direta sem resultado oferece iniciar nova consulta.
+- Validação de URLs para rejeitar protocolos executáveis e credenciais embutidas.
+- Validação de CNPJ e formatos de telefone.
+- Verificação de arquivos e seus formatos antes da utilização.
+- Limitação configurável para o tamanho dos arquivos enviados.
+- Não abertura automática de links suspeitos.
+- Encerramento da câmera após a leitura do QR Code.
+- Orientações para evitar o compartilhamento de senhas e informações bancárias.
 
-Arquivos são validados por extensão, assinatura inicial e tamanho (10 MB por padrão). Imagens têm pré-visualização local; PDFs não são executados nem exibidos em iframe. Não há OCR, validação de assinatura, análise de malware, reputação ou consulta cadastral nesta fase. Validação local não substitui validação no servidor. QR Codes são decodificados localmente por câmera ou imagem: isso **não autentica um pagamento**. A câmera exige contexto seguro (HTTPS ou localhost), permissão e hardware compatível.
+**Importante:** a versão atualmente publicada utiliza resultados demonstrativos quando não existe uma API configurada. Esses resultados são exemplos fictícios e não representam análises reais de autenticidade ou fraude.
 
-## API futura
+A ausência de um alerta não significa que uma informação seja segura.
 
-Copie `.env.example` para `.env.local` e configure `VITE_API_BASE_URL` somente quando existir um serviço real. A aplicação envia `POST /verify/{tipo}` com `FormData` (`value`, `method` e `file`, se aplicável). Os tipos de rota são os mesmos em português listados acima. O contrato está em `src/types/verification.ts`: identificador, tipo, status, título, resumo, evidências, fontes, limitações, recomendações, data e indicador demonstrativo. Dados cadastrais podem ser enviados no objeto opcional `company`.
+## 🚀 Aplicação
 
-O back-end deve validar uploads integralmente, aplicar limites, proteger dados e fundamentar os resultados em fontes autorizadas. Somente configure `demonstrative: false` quando a consulta tiver sido realmente executada. A interface não finge progresso de consultas inexistentes. O serviço tem cancelamento e tempo limite de 20 segundos. Variáveis `VITE_*` são públicas: não inclua segredos.
+Acesse a versão publicada do projeto:
 
-Ao hospedar, configure fallback de SPA para `index.html` nas rotas do React Router. Fontes e ícones são empacotados localmente. Não há publicação automática ou serviço externo contratado.
+<div align="center">
 
-## Design e verificação
+[![Confirme](https://img.shields.io/badge/CONFIRME-Acessar%20plataforma-164D40?style=for-the-badge)](https://confere-ai.netlify.app)
 
-Identidade, textos e fluxos seguem o briefing fornecido. Referência: https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg. A consulta ao Figma foi bloqueada pelo limite do plano MCP; a fidelidade às telas originais ainda precisa de comparação com acesso disponível. O nome do produto é **Confirme**; o diretório **Confere** foi mantido conforme solicitado.
+**[confere.com](https://confere-ai.netlify.app)**
 
-Licenças das bibliotecas permanecem nos respectivos pacotes. Não há histórico ou metadados de autoria artificialmente criados.
+</div>
+
+## 👩‍💻 Autoria
+
+Desenvolvido por **Gisele Paula e Matheus Costa**.
+
+Projeto criado com o propósito de contribuir para uma experiência digital mais consciente, acessível e segura.
+
+<table>
+  <tr>
+    <td align="center">
+      <strong>Gisele Paula</strong><br><br>
+      <a href="https://github.com/ei-Gih">
+        <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white">
+      </a>
+      <a href="https://www.linkedin.com/in/gisele-lais/">
+        <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">
+      </a>
+    </td>
+    <td align="center">
+      <strong>MathCosta</strong><br><br>
+      <a href="https://github.com/MathCosta1">
+        <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white">
+      </a>
+      <a href="https://www.linkedin.com/in/matheus-costa-90aa48215/">
+        <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">
+      </a>
+    </td>
+  </tr>
+</table>
+
+---
+
+<div align="center">
+
+**Confere © 2026**
+
+*Antes de confiar, confira. Verifique antes de clicar ou pagar.*
+
+</div>
