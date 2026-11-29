@@ -1,6 +1,9 @@
  <div align="center">
 
+<<<<<<< HEAD
 <img src="assets/logo.png" alt="Confirme — Logo" width="200">
+=======
+**Antes de confiar, confirme.** Plataforma pública de segurança digital. Autora: **Gisele e Matheus**.
 
 ### Antes de confiar, confira.
 ##### Verifique antes de clicar ou pagar.
