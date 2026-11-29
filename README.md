@@ -1,6 +1,6 @@
 # Confirme
 
-**Antes de confiar, confirme.** Plataforma pública de segurança digital. Autora: **Gisele**.
+**Antes de confiar, confirme.** Plataforma pública de segurança digital. Autora: **Gisele e Matheus**.
 
 ## Executar
 
