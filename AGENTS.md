@@ -1,6 +1,12 @@
-# Confirme - instruções permanentes para agentes e IAs
+# Confere - instruções permanentes para agentes e IAs
 
-Autora do produto: Gisele. Nome público: Confirme. O diretório Confere é intencional.
+Autora do produto: Gisele. Nome público: Confere.
+
+## Fontes de dados
+
+- Integre somente fontes de custo zero aprovadas para a modalidade.
+- Não integre APIs pagas, de contrato, com cobrança por consulta ou que exijam conta com cartão.
+- Antes de integrar uma fonte, confirme nas páginas oficiais que o uso é gratuito e permitido para o caso do Confere, e registre a data da consulta.
 
 ## Documentação obrigatória em cada entrega
 

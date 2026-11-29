@@ -1,5 +1,6 @@
 import type { VerificationType } from "../types/verification";
 import { MAX_UPLOAD_BYTES } from "../config";
+import { normalizeCnpj } from "./cnpj";
 export const digits = (value: string) => value.replace(/\D/g, "");
 export function phoneMask(value: string) {
   const n = digits(value).slice(0, 11);
@@ -10,30 +11,17 @@ export function phoneMask(value: string) {
       : n;
 }
 export function cnpjMask(value: string) {
-  return digits(value)
+  return value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
     .slice(0, 14)
-    .replace(/^(\d{2})(\d)/, "$1.$2")
-    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/\.(\d{3})(\d)/, ".$1/$2")
-    .replace(/(\d{4})(\d)/, "$1-$2");
+    .replace(/^([A-Z0-9]{2})([A-Z0-9])/, "$1.$2")
+    .replace(/^([A-Z0-9]{2})\.([A-Z0-9]{3})([A-Z0-9])/, "$1.$2.$3")
+    .replace(/\.([A-Z0-9]{3})([A-Z0-9])/, ".$1/$2")
+    .replace(/\/([A-Z0-9]{4})([A-Z0-9])/, "/$1-$2");
 }
 export function validCnpj(value: string) {
-  const n = digits(value);
-  if (n.length !== 14 || /^(\d)\1+$/.test(n)) return false;
-  const check = (base: string) => {
-    let weight = base.length - 7;
-    let sum = 0;
-    for (const c of base) {
-      sum += Number(c) * weight--;
-      if (weight < 2) weight = 9;
-    }
-    const r = sum % 11;
-    return r < 2 ? 0 : 11 - r;
-  };
-  return (
-    check(n.slice(0, 12)) === Number(n[12]) &&
-    check(n.slice(0, 13)) === Number(n[13])
-  );
+  return Boolean(normalizeCnpj(value));
 }
 export function pixKind(value: string) {
   return value.trim().startsWith("000201")
@@ -71,7 +59,7 @@ export function validateInput(
   )
     return "Confira o número e o código do país.";
   if (type === "empresa" && method === "cnpj" && !validCnpj(value))
-    return "Informe um CNPJ válido, com 14 dígitos.";
+    return "Informe um CNPJ válido, com 14 caracteres.";
   if (type === "empresa" && method === "nome" && value.trim().length < 2)
     return "Digite pelo menos dois caracteres.";
   return "";

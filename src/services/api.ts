@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../config";
+import { API_BASE_URL, usesRealVerification } from "../config";
 import { demoResult } from "../mocks/results";
 import type {
   VerificationInput,
@@ -10,7 +10,7 @@ export async function verify(
   input: VerificationInput,
   signal?: AbortSignal,
 ): Promise<VerificationResult> {
-  if (!API_BASE_URL) {
+  if (!usesRealVerification(type, input.method)) {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
         signal?.removeEventListener("abort", abort);
@@ -34,7 +34,6 @@ export async function verify(
     const form = new FormData();
     form.append("value", input.value);
     form.append("method", input.method || "");
-    if (input.file) form.append("file", input.file);
     const response = await fetch(`${API_BASE_URL}/verify/${type}`, {
       method: "POST",
       body: form,
@@ -45,11 +44,35 @@ export async function verify(
       throw new Error(
         "O serviço está indisponível. Tente novamente mais tarde.",
       );
-    const result: unknown = await response.json();
+    const payload: unknown = await response.json();
+    const result =
+      payload && typeof payload === "object" && !Array.isArray(payload)
+        ? { evidence: [], sources: [], ...payload }
+        : payload;
     if (!isResult(result) || result.type !== type)
       throw new Error(
         "O serviço retornou uma resposta inválida. Tente novamente mais tarde.",
       );
+    if (
+      result.status !== "inconclusive" &&
+      (!result.evidence.some((item) => item.trim()) ||
+        !result.sources.some((source) => source.name.trim()))
+    ) {
+      return {
+        ...result,
+        status: "inconclusive",
+        title: "Verificação inconclusiva",
+        summary:
+          "A resposta não trouxe fonte e evidência suficientes para uma conclusão.",
+        limitations: [
+          "A classificação exige fonte identificada e evidência.",
+          ...result.limitations,
+        ],
+        recommendations: [
+          "Confira a informação por um canal oficial independente.",
+        ],
+      };
+    }
     return result;
   } catch (error) {
     if (error instanceof SyntaxError)
@@ -108,7 +131,8 @@ function isResult(value: unknown): value is VerificationResult {
       "empresa",
       "autenticidade",
     ].includes(String(r.type)) &&
-    ["verified", "inconclusive", "high_risk"].includes(String(r.status)) &&
+    typeof r.status === "string" &&
+    ["verified", "inconclusive", "high_risk"].includes(r.status) &&
     typeof r.demonstrative === "boolean" &&
     ["evidence", "limitations", "recommendations"].every(
       (k) =>

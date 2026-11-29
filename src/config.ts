@@ -7,4 +7,6 @@ export const MAX_UPLOAD_BYTES =
   (Number.isFinite(uploadLimit) && uploadLimit > 0 ? uploadLimit : 10) *
   1024 *
   1024;
-export const DEMO_MODE = !API_BASE_URL;
+export function usesRealVerification(type: string, method?: string) {
+  return Boolean(API_BASE_URL) && type === "empresa" && method === "cnpj";
+}

@@ -54,7 +54,7 @@ export function About() {
               com informação.
             </h1>
             <p>
-              O Confirme nasce para ajudar pessoas a tomar decisões mais
+              O Confere nasce para ajudar pessoas a tomar decisões mais
               conscientes diante de mensagens, pagamentos e comunicações
               suspeitas.
             </p>
@@ -107,13 +107,13 @@ export function About() {
             pedidos de pagamento podem atingir qualquer pessoa.
           </p>
           <p>
-            O Confirme busca facilitar a verificação dessas informações antes
+            O Confere busca facilitar a verificação dessas informações antes
             que um erro se transforme em prejuízo financeiro ou pessoal.
           </p>
         </section>
         <section className="about-section">
           <div className="section-heading">
-            <p className="eyebrow">O QUE GUIA O CONFIRME</p>
+            <p className="eyebrow">O QUE GUIA O CONFERE</p>
             <h2>Nossos princípios</h2>
           </div>
           <div className="principles-grid">
@@ -139,7 +139,7 @@ export function About() {
           </div>
           <div>
             <p>
-              O Confirme propõe combinar consultas a fontes, confirmação de
+              O Confere propõe combinar consultas a fontes, confirmação de
               origem quando possível e análise de sinais de risco.
             </p>
             <p>

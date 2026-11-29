@@ -36,7 +36,7 @@ def main():
         if not re.fullmatch(r'[A-Za-z0-9.\-]+', token):
             raise ValueError('Identificador inválido para o arquivo de versão')
     paths = [project / x for x in ['package.json','package-lock.json','tsconfig.json','vite.config.ts','index.html','README.md','VALIDACAO.md']]
-    for directory in ['src','public']:
+    for directory in ['src','public','server']:
         paths.extend(p for p in (project / directory).rglob('*') if p.is_file())
     manifest = {p.relative_to(project).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths) if p.is_file()}
     snapshot = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
@@ -70,8 +70,8 @@ def main():
     }
     def p(text, kind='body'):
         return Paragraph(escape(str(text)), style[kind])
-    story = [Spacer(1,28*mm),p('CONFIRME','title'),p(data['title'],'subtitle'),p('Antes de confiar, confirme.'),Spacer(1,12*mm)]
-    cover = Table([[p('Autora','cell'),p('Gisele','cell')],[p('Aplicação','cell'),p(version,'cell')],[p('Revisão documental','cell'),p(revision,'cell')],[p('Data de referência','cell'),p(f'{date} | {data["timezone"]}','cell')],[p('Estado','cell'),p('MVP de front-end com resultados demonstrativos','cell')]],colWidths=[48*mm,116*mm])
+    story = [Spacer(1,28*mm),p('CONFERE','title'),p(data['title'],'subtitle'),p('Antes de confiar, confirme.'),Spacer(1,12*mm)]
+    cover = Table([[p('Autora','cell'),p('Gisele','cell')],[p('Aplicação','cell'),p(version,'cell')],[p('Revisão documental','cell'),p(revision,'cell')],[p('Data de referência','cell'),p(f'{date} | {data["timezone"]}','cell')],[p('Estado','cell'),p('MVP com integração local de CNPJ e demonstrações','cell')]],colWidths=[48*mm,116*mm])
     cover.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),mint),('TOPPADDING',(0,0),(-1,-1),10),('BOTTOMPADDING',(0,0),(-1,-1),10),('LEFTPADDING',(0,0),(-1,-1),12),('VALIGN',(0,0),(-1,-1),'TOP')]))
     story += [cover,Spacer(1,14*mm),p('Leitura recomendada: produto e escopo; funcionalidades; arquitetura; API; segurança; validação; transferência entre IAs.','small'),p('Este documento registra o estado conhecido do projeto. Funcionalidade implementada não significa integração real nem teste concluído. As limitações estão explicitadas.','small'),p(f'Identificação da base de código: {snapshot[:20]}','small'),PageBreak()]
     for index, page in enumerate(data['pages']):
@@ -97,14 +97,14 @@ def main():
         canvas.line(23*mm,277*mm,187*mm,277*mm)
         canvas.setFont('Helvetica-Bold',8)
         canvas.setFillColor(green)
-        canvas.drawString(23*mm,281*mm,'CONFIRME / DOCUMENTAÇÃO DO PROJETO')
+        canvas.drawString(23*mm,281*mm,'CONFERE / DOCUMENTAÇÃO DO PROJETO')
         canvas.setFont('Helvetica',8)
         canvas.setFillColor(muted)
         canvas.drawString(23*mm,15*mm,f'Gisele | v{version} | doc {revision} | {date}')
         canvas.drawRightString(187*mm,15*mm,f'Página {doc.page}')
         canvas.restoreState()
 
-    doc = SimpleDocTemplate(str(destination),pagesize=A4,rightMargin=23*mm,leftMargin=23*mm,topMargin=27*mm,bottomMargin=24*mm,title='Confirme - Documentação do projeto',author='Gisele',subject=data['title'])
+    doc = SimpleDocTemplate(str(destination),pagesize=A4,rightMargin=23*mm,leftMargin=23*mm,topMargin=27*mm,bottomMargin=24*mm,title='Confere - Documentação do projeto',author='Gisele',subject=data['title'])
     try:
         doc.build(story,onFirstPage=frame,onLaterPages=frame)
         reader = PdfReader(str(destination))

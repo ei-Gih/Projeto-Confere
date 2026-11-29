@@ -29,7 +29,7 @@ export function HowItWorks() {
           },
           {
             icon: ShieldCheck,
-            title: "Enviar ao Confirme",
+            title: "Enviar ao Confere",
             text: "Colar um link, uma mensagem, um código ou enviar um arquivo.",
           },
           {

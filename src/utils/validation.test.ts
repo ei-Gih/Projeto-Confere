@@ -26,6 +26,11 @@ describe("Validações de entrada", () => {
     expect(phoneMask("11999999999")).toBe("(11) 99999-9999");
     expect(cnpjMask("11222333000181")).toBe("11.222.333/0001-81");
   });
+  it("mantém letras do CNPJ alfanumérico e valida os dígitos verificadores", () => {
+    expect(cnpjMask("00000000e08g12")).toBe("00.000.000/E08G-12");
+    expect(validCnpj("00.000.000/E08G-12")).toBe(true);
+    expect(validCnpj("00.000.000/E08G-13")).toBe(false);
+  });
   it("exige documento e conteúdo", () => {
     expect(validateInput("documento", "", "")).not.toBe("");
     expect(validateInput("mensagem", "  ", "")).not.toBe("");

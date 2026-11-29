@@ -1,11 +1,13 @@
 {
-  "name": "confirme",
+  "name": "confere",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "author": "Gisele",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:api": "node --experimental-strip-types server/index.mjs",
+    "test:api": "node --experimental-strip-types --test server/brasilapi.node.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run"

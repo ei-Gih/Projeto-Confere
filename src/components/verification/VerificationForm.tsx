@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, Clipboard, LockKeyhole } from "lucide-react";
 
 import { verifications } from "../../data/verifications";
-import { DEMO_MODE } from "../../config";
+import { usesRealVerification } from "../../config";
 import { useVerification } from "../../hooks/useVerification";
 import {
   cnpjMask,
@@ -121,7 +121,9 @@ export function VerificationForm({ type }: { type: VerificationType }) {
             <p>{definition.description}</p>
           </div>
           {loading ? (
-            <LoadingAnalysis />
+            <LoadingAnalysis
+              demonstrative={!usesRealVerification(type, method)}
+            />
           ) : (
             <form
               noValidate
@@ -254,11 +256,6 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                                   ? "url"
                                   : "text"
                             }
-                            inputMode={
-                              type === "empresa" && method === "cnpj"
-                                ? "numeric"
-                                : undefined
-                            }
                             autoComplete="off"
                             spellCheck={false}
                             maxLength={10000}
@@ -349,10 +346,14 @@ export function VerificationForm({ type }: { type: VerificationType }) {
               >
                 {action}
               </button>
-              {DEMO_MODE && (
+              {!usesRealVerification(type, method) ? (
                 <p className="demo-note">
                   Modo demonstrativo · Nenhum dado enviado a servidores. O
                   resultado será um exemplo, sem análise real.
+                </p>
+              ) : (
+                <p className="demo-note">
+                  O CNPJ será enviado à BrasilAPI para consulta cadastral.
                 </p>
               )}
             </form>

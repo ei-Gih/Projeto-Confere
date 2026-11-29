@@ -1,0 +1,330 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Testes sem rede: `fetch` é sempre simulado. A URL base é lida em
+// src/config.ts no carregamento do módulo, então cada teste recarrega o módulo.
+async function loadApi(baseUrl: string) {
+  vi.stubEnv("VITE_API_BASE_URL", baseUrl);
+  vi.resetModules();
+  return import("./api");
+}
+
+const validResult = {
+  id: "ver-1",
+  type: "empresa",
+  status: "verified",
+  title: "Cadastro verificado",
+  summary: "Resultado de teste.",
+  evidence: ["Evidência de teste"],
+  sources: [{ name: "Fonte de teste", url: "https://example.com/fonte" }],
+  limitations: ["Limitação de teste"],
+  recommendations: ["Recomendação de teste"],
+  analyzedAt: "2026-11-29T12:00:00.000Z",
+  demonstrative: false,
+};
+
+const BASE = "https://api.test.invalid";
+
+function jsonResponse(body: unknown, init: ResponseInit = {}) {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+}
+
+describe("verify — contrato da resposta", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("envia POST multipart para /verify/{tipo} sem cookies e devolve o resultado válido", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse(validResult));
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+
+    const result = await verify("empresa", {
+      value: "11222333000181",
+      method: "cnpj",
+    });
+
+    expect(result).toEqual(validResult);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe(`${BASE}/verify/empresa`);
+    expect(init.method).toBe("POST");
+    expect(init.credentials).toBe("omit");
+    expect(init.body).toBeInstanceOf(FormData);
+    expect((init.body as FormData).get("value")).toBe("11222333000181");
+    expect((init.body as FormData).get("method")).toBe("cnpj");
+  });
+
+  it("rejeita resposta cujo tipo não corresponde à consulta", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse({ ...validResult, type: "pix" })),
+    );
+    const { verify } = await loadApi(BASE);
+
+    await expect(
+      verify("empresa", { value: "11222333000181", method: "cnpj" }),
+    ).rejects.toThrow("resposta inválida");
+  });
+});
+
+describe("verify — resposta malformada", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("JSON inválido vira mensagem de resposta inválida", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{não é json", { status: 200 })),
+    );
+    const { verify } = await loadApi(BASE);
+
+    await expect(
+      verify("empresa", { value: "11222333000181", method: "cnpj" }),
+    ).rejects.toThrow("resposta inválida");
+  });
+
+  it.each([
+    ["status fora da lista", { status: "talvez" }],
+    ["tipo de resultado desconhecido", { type: "desconhecido" }],
+    ["evidence não é lista de texto", { evidence: [1, 2] }],
+    ["analyzedAt inválido", { analyzedAt: "não é data" }],
+    ["demonstrative ausente", { demonstrative: undefined }],
+    [
+      "company com officialChannels inválido",
+      { company: { officialChannels: "x" } },
+    ],
+  ])("rejeita resposta com %s", async (_label, override) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse({ ...validResult, ...override })),
+    );
+    const { verify } = await loadApi(BASE);
+
+    await expect(
+      verify("empresa", { value: "11222333000181", method: "cnpj" }),
+    ).rejects.toThrow("resposta inválida");
+  });
+
+  it("aceita resposta válida que inclui bloco company opcional", async () => {
+    const withCompany = {
+      ...validResult,
+      type: "empresa",
+      company: {
+        legalName: "Empresa Teste Ltda",
+        cnpj: "11.222.333/0001-81",
+        officialChannels: [],
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(withCompany)),
+    );
+    const { verify } = await loadApi(BASE);
+
+    await expect(
+      verify("empresa", { value: "11222333000181", method: "cnpj" }),
+    ).resolves.toMatchObject({
+      company: { legalName: "Empresa Teste Ltda" },
+    });
+  });
+});
+
+describe("verify — erro de fonte e de rede", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([500, 502, 503, 404])(
+    "HTTP %i vira mensagem de serviço indisponível",
+    async (status) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => new Response("erro", { status })),
+      );
+      const { verify } = await loadApi(BASE);
+
+      await expect(
+        verify("empresa", { value: "11222333000181", method: "cnpj" }),
+      ).rejects.toThrow("indisponível");
+    },
+  );
+
+  it("falha de conexão (TypeError do fetch) vira mensagem de conexão", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+    const { verify } = await loadApi(BASE);
+
+    await expect(
+      verify("empresa", { value: "11222333000181", method: "cnpj" }),
+    ).rejects.toThrow("Não foi possível conectar");
+  });
+
+  it("tempo esgotado (20 s) cancela a requisição e informa demora", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () =>
+              reject(new DOMException("Aborted", "AbortError")),
+            );
+          }),
+      ),
+    );
+    const { verify } = await loadApi(BASE);
+
+    const pending = verify("empresa", {
+      value: "11222333000181",
+      method: "cnpj",
+    });
+    const assertion = expect(pending).rejects.toThrow(
+      "demorou mais que o esperado",
+    );
+    await vi.advanceTimersByTimeAsync(20000);
+    await assertion;
+  });
+
+  it("cancelamento pelo usuário lança AbortError, não mensagem de erro comum", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () =>
+              reject(new DOMException("Aborted", "AbortError")),
+            );
+          }),
+      ),
+    );
+    const { verify } = await loadApi(BASE);
+
+    const controller = new AbortController();
+    const pending = verify(
+      "empresa",
+      { value: "11222333000181", method: "cnpj" },
+      controller.signal,
+    );
+    const assertion = expect(pending).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    controller.abort();
+    await assertion;
+  });
+});
+
+describe("verify — modo demonstrativo", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("sem VITE_API_BASE_URL não chama fetch e devolve resultado marcado como demonstrativo", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi("");
+
+    const pending = verify("link", { value: "https://example.com" });
+    await vi.advanceTimersByTimeAsync(650);
+    const result = await pending;
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.demonstrative).toBe(true);
+    expect(result.type).toBe("link");
+    expect(result.sources).toHaveLength(0);
+  });
+
+  it("no modo demonstrativo, cancelamento antes do fim lança AbortError", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const { verify } = await loadApi("");
+
+    const controller = new AbortController();
+    const pending = verify("link", { value: "x" }, controller.signal);
+    const assertion = expect(pending).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    controller.abort();
+    await assertion;
+  });
+});
+
+describe("verify — modalidade e evidência", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    { sources: [] },
+    { evidence: [] },
+    { sources: undefined },
+    { evidence: [" "] },
+  ])(
+    "rebaixa status conclusivo sem fonte ou evidência suficiente",
+    async (override) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => jsonResponse({ ...validResult, ...override })),
+      );
+      const { verify } = await loadApi(BASE);
+      await expect(
+        verify("empresa", { value: "11222333000181", method: "cnpj" }),
+      ).resolves.toMatchObject({
+        status: "inconclusive",
+        title: "Verificação inconclusiva",
+        demonstrative: false,
+      });
+    },
+  );
+
+  it("mantém buscas por nome e modalidades com arquivos no modo local", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    const results = Promise.all([
+      verify("empresa", { value: "Exemplo", method: "nome" }),
+      verify("documento", {
+        value: "",
+        file: new File(["exemplo"], "arquivo.pdf"),
+      }),
+    ]);
+    await vi.advanceTimersByTimeAsync(650);
+    expect((await results).map((result) => result.demonstrative)).toEqual([
+      true,
+      true,
+    ]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

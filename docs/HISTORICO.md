@@ -1,4 +1,16 @@
-# Histórico documental do Confirme
+# Histórico documental do Confere
+
+## 2026-11-29 - aplicação 0.2.0 - revisão documental 03
+
+- O adaptador BrasilAPI passou a enviar o User-Agent fixo `Confere/0.2.0 (verificação de CNPJ; sem dados pessoais)`. Antes, a fonte recusava com HTTP 403 a identificação padrão do Node.
+- Uma consulta real autorizada pelo backend local recebeu HTTP 200 e um resultado com fonte e evidências. O fluxo no navegador e a execução em produção continuam sem homologação.
+- Aprovados o build, 31 testes de aplicação e 9 testes do backend, incluindo o cabeçalho enviado.
+
+## 2026-11-29 - aplicação 0.2.0 - revisão documental 02
+
+- Adotado Confere como nome público.
+- Adicionada consulta pontual de CNPJ numérico e alfanumérico com backend local e adaptador BrasilAPI. As outras buscas continuam demonstrativas.
+- Aprovados o build, 31 testes de aplicação e 8 testes do backend com fonte simulada. O acesso real à fonte recebeu HTTP 403 neste ambiente.
 
 ## 2026-11-29 - aplicação 0.1.0 - revisão documental 01
 

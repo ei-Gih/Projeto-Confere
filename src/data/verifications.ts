@@ -17,7 +17,7 @@ export const verifications = [
     icon: Link,
     placeholder: "https://exemplo.com",
     label: "Endereço do site",
-    help: "Cole o endereço completo. O Confirme não abre o link informado.",
+    help: "Cole o endereço completo. O Confere não abre o link informado.",
   },
   {
     type: "mensagem",
@@ -37,7 +37,7 @@ export const verifications = [
     icon: QrCode,
     placeholder: "Cole uma chave Pix ou código copia e cola",
     label: "Chave Pix ou código de pagamento",
-    help: "O Confirme não realiza pagamentos nem transferências. A leitura de um código não valida o beneficiário.",
+    help: "O Confere não realiza pagamentos nem transferências. A leitura de um código não valida o beneficiário.",
   },
   {
     type: "documento",
