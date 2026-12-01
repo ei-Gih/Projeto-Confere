@@ -11,9 +11,20 @@ export async function verify(
 ): Promise<VerificationResult> {
   if (signal?.aborted) throw new DOMException("Cancelado", "AbortError");
   if (!usesRealVerification(type, input.method)) {
-    throw new Error(
-      "Consulta indisponível. Nenhuma API está habilitada para esta opção.",
-    );
+    // Modo sem API: resultado demonstrativo, sem fontes e sem análise real.
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        signal?.removeEventListener("abort", abort);
+        resolve();
+      }, 650);
+      function abort() {
+        clearTimeout(timer);
+        reject(new DOMException("Cancelado", "AbortError"));
+      }
+      if (signal?.aborted) abort();
+      else signal?.addEventListener("abort", abort, { once: true });
+    });
+    return demoResult(type);
   }
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), 20000);
@@ -45,6 +56,7 @@ export async function verify(
       );
     if (
       result.status !== "inconclusive" &&
+      !(result.demonstrative === true && result.status === "high_risk") &&
       (!result.evidence.some((item) => item.trim()) ||
         !result.sources.some((source) => source.name.trim()))
     ) {
@@ -122,20 +134,16 @@ function isResult(value: unknown): value is VerificationResult {
       "autenticidade",
     ].includes(String(r.type)) &&
     typeof r.status === "string" &&
-<<<<<<< Updated upstream
-    ["verified", "inconclusive", "high_risk"].includes(r.status) &&
-    r.demonstrative === false &&
-=======
-<<<<<<< HEAD
-    ["verified", "format_valid", "inconclusive", "high_risk"].includes(
+    [
+      "verified",
+      "format_valid",
+      "inconclusive",
+      "high_risk",
+      "irregular_source",
+    ].includes(
       r.status,
     ) &&
-    typeof r.demonstrative === "boolean" &&
-=======
-    ["verified", "inconclusive", "high_risk"].includes(r.status) &&
-    r.demonstrative === false &&
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
->>>>>>> Stashed changes
+    (r.demonstrative === false || (r.demonstrative === true && r.status === "high_risk")) &&
     ["evidence", "limitations", "recommendations"].every(
       (k) =>
         Array.isArray(r[k]) &&
@@ -186,3 +194,39 @@ export const verifyAuthenticity = (
   input: VerificationInput,
   signal?: AbortSignal,
 ) => verify("autenticidade", input, signal);
+
+const demoTitles: Record<VerificationResult["status"], string> = {
+  verified: "Origem verificada",
+  format_valid: "Formato válido",
+  inconclusive: "Inconclusivo",
+  high_risk: "Alto risco de fraude",
+  irregular_source: "Situação irregular na fonte",
+};
+
+/** Resultado do modo sem API: demonstrativo, sem fontes e sem análise real. */
+export function demoResult(
+  type: VerificationType,
+  status: VerificationResult["status"] = "inconclusive",
+): VerificationResult {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    status,
+    title: demoTitles[status],
+    summary:
+      "Exemplo de demonstração. O conteúdo informado não foi classificado nem consultado em fontes externas.",
+    evidence: [
+      "Exemplo de demonstração: nenhuma consulta foi feita.",
+    ],
+    sources: [],
+    limitations: [
+      "Esta é uma demonstração da interface, sem análise real de autenticidade ou fraude.",
+      "O status exibido não se aplica ao dado informado.",
+    ],
+    recommendations: [
+      "Confirme as informações por um canal oficial independente antes de clicar, pagar ou compartilhar dados.",
+    ],
+    analyzedAt: new Date().toISOString(),
+    demonstrative: true,
+  };
+}

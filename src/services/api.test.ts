@@ -270,9 +270,6 @@ describe("verify — modalidade e evidência", () => {
     },
   );
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
   it("aceita format_valid com fonte datada e rebaixa sem fonte", async () => {
     const formatValid = {
       ...validResult,
@@ -373,29 +370,70 @@ describe("verify — modalidade e evidência", () => {
     ]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
-=======
->>>>>>> Stashed changes
-  it.each(["", BASE])(
-    "não envia modalidades sem integração (%s)",
-    async (base) => {
-      const fetchMock = vi.fn();
-      vi.stubGlobal("fetch", fetchMock);
-      const { verify } = await loadApi(base);
-      await expect(
-        verify("empresa", { value: "Empresa", method: "nome" }),
-      ).rejects.toThrow("Consulta indisponível");
-      await expect(verify("documento", { value: "" })).rejects.toThrow(
-        "Consulta indisponível",
-      );
-      if (!base)
-        await expect(
-          verify("empresa", { value: "11222333000181", method: "cnpj" }),
-        ).rejects.toThrow("Consulta indisponível");
-      expect(fetchMock).not.toHaveBeenCalled();
-    },
-  );
-<<<<<<< Updated upstream
-=======
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
->>>>>>> Stashed changes
+});
+
+describe("isResult — irregular_source", () => {
+  it("aceita o status irregular_source do servidor com fonte e evidência", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          id: "ver-irr",
+          type: "empresa",
+          status: "irregular_source",
+          title: "Situação irregular na fonte",
+          summary: "A fonte informa que este CNPJ está baixado na base consultada.",
+          evidence: ["Situação cadastral na fonte: BAIXADA."],
+          sources: [
+            { name: "BrasilAPI — CNPJ", url: "https://brasilapi.com.br/x", checkedAt: "2026-12-01T12:00:00.000Z" },
+          ],
+          limitations: ["A situação cadastral não comprova intenção de fraude."],
+          recommendations: ["Confira por canal oficial."],
+          analyzedAt: "2026-12-01T12:00:00.000Z",
+          demonstrative: false,
+          company: { legalName: "VARIG AGROPECUARIA S/A" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    const result = await verify("empresa", { value: "06351209000186", method: "cnpj" });
+    expect(result.status).toBe("irregular_source");
+    vi.useRealTimers();
+  });
+});
+
+describe("verify — caso de laboratório high_risk", () => {
+  const body = (over: Record<string, unknown>) => ({
+    id: "ver-lab",
+    type: "pix",
+    status: "high_risk",
+    title: "Exemplo fictício de alto risco",
+    summary: "Exemplo fictício para demonstração.",
+    evidence: [],
+    sources: [],
+    limitations: ["Dado de laboratório."],
+    recommendations: ["Não pague."],
+    analyzedAt: "2026-12-01T12:00:00.000Z",
+    demonstrative: true,
+    ...over,
+  });
+  it("aceita high_risk demonstrativo sem fonte, sem rebaixar", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(body({}))));
+    const { verify } = await loadApi(BASE);
+    const result = await verify("pix", { value: "laboratorio-fictio@exemplo.invalid" });
+    expect(result.status).toBe("high_risk");
+    expect(result.demonstrative).toBe(true);
+    vi.useRealTimers();
+  });
+  it("high_risk real (demonstrative false) sem fonte continua rebaixado", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(body({ demonstrative: false }))));
+    const { verify } = await loadApi(BASE);
+    const result = await verify("pix", { value: "x" });
+    expect(result.status).toBe("inconclusive");
+    vi.useRealTimers();
+  });
 });

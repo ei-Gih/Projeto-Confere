@@ -1,8 +1,12 @@
 # Histórico documental do Confere
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
+## 2026-12-01 - aplicação 0.2.2 - revisão documental 10
+
+- Novo status irregular_source para CNPJ com situação nula, suspensa, inapta ou baixada na BrasilAPI, com limitação explícita de que a situação cadastral não comprova intenção de fraude. Caso real E07 no laboratório.
+- Modo laboratório fictício, ativado só com CONFERE_LAB=1 e nunca em produção, para apresentações.
+- A versão da aplicação passou a 0.2.2, a do package.json (commit 044c760). Esta revisão unifica as duas revisões 09 existentes (v0.2.0 e v0.2.2), que foram preservadas.
+- Aprovados o build, 52 testes de aplicação e 90 do backend.
+
 ## 2026-11-30 - aplicação 0.2.0 - revisão documental 09
 
 - Correções da auditoria: evidência e fonte datada obrigatórias para status conclusivo, limite contado antes do token na emissão, recusa de Sec-Fetch-Site, trim do token e cache de DNS com limite e evicção.
@@ -35,19 +39,6 @@
 
 - Achado no navegador: o CNPJ alfanumérico de teste 00000000E08G12 voltava como verificado, com dados que não correspondem ao cadastro real. Agora CNPJ alfanumérico sempre resulta em inconclusivo, com limitação explícita. CNPJ numérico ativo com evidência continua verificado.
 - Aprovados o build, 31 testes de aplicação e 11 testes do backend. A correção ainda não foi reconferida no navegador.
-=======
->>>>>>> Stashed changes
-## 2026-11-29 - aplicação 0.2.2 - revisão documental 05
-
-- Restaurados os botões de consulta. CNPJ abre como opção padrão e utiliza /api quando a configuração não foi definida. As modalidades sem integração exibem erro ao tentar consultar e não geram resultados.
-
-## 2026-11-29 - aplicação 0.2.1 - revisão documental 04
-
-- Removidos resultados fictícios e seletor de exemplos. CNPJ continua disponível com a BrasilAPI habilitada. As demais verificações não enviam dados nem geram resultados.
-<<<<<<< Updated upstream
-=======
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
->>>>>>> Stashed changes
 
 ## 2026-11-29 - aplicação 0.2.0 - revisão documental 03
 

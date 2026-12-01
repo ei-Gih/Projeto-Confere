@@ -22,6 +22,10 @@ export const statuses: Record<Status, { title: string; description: string }> =
       title: "Alto risco de fraude",
       description: "Identificamos sinais suspeitos nesta comunicação.",
     },
+    irregular_source: {
+      title: "Situação irregular na fonte",
+      description: "A fonte informa situação cadastral irregular.",
+    },
   };
 export function demoResult(
   type: VerificationType,

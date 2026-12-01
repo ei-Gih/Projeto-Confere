@@ -148,18 +148,10 @@ export function About() {
               recomendado.
             </p>
             <p className="field-help">
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
               Sem o serviço configurado, a experiência é demonstrativa. Com o
               serviço, CNPJ e domínios .br consultam fontes públicas, e Pix,
               telefone e mensagem são conferidos no servidor. Não há garantia
               de origem: a autenticidade depende de chave real configurada.
-=======
->>>>>>> Stashed changes
-              O Confere já oferece consulta cadastral por CNPJ. Outras consultas e
-              validação de autenticidade dependem de integrações futuras.
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
             </p>
           </div>
         </section>

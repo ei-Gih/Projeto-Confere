@@ -1,0 +1,649 @@
+{
+  "versao": 1,
+  "descricao": "Cenários SIMULADOS e FICTÍCIOS do laboratório do Confere. Servidos só com CONFERE_LAB=1 (nunca em produção), sempre com demonstrative true, sem fontes e com o aviso de exemplo fictício. Não se referem a pessoas, empresas ou conteúdos reais.",
+  "modalidades": [
+    {
+      "type": "empresa",
+      "label": "Empresa (CNPJ)"
+    },
+    {
+      "type": "link",
+      "label": "Site ou link"
+    },
+    {
+      "type": "pix",
+      "label": "Pix"
+    },
+    {
+      "type": "telefone",
+      "label": "Telefone"
+    },
+    {
+      "type": "mensagem",
+      "label": "Mensagem"
+    },
+    {
+      "type": "autenticidade",
+      "label": "Autenticidade"
+    },
+    {
+      "type": "documento",
+      "label": "Documento"
+    }
+  ],
+  "situacoes": [
+    {
+      "id": "positivo",
+      "label": "Positivo"
+    },
+    {
+      "id": "falso",
+      "label": "Falso"
+    },
+    {
+      "id": "inconclusivo",
+      "label": "Inconclusivo"
+    },
+    {
+      "id": "formato_valido",
+      "label": "Formato válido"
+    }
+  ],
+  "cenarios": [
+    {
+      "id": "empresa.positivo",
+      "type": "empresa",
+      "situacao": "positivo",
+      "entradaExemplo": "CNPJ fictício XX.XXX.XXX/0001-XX",
+      "status": "verified",
+      "title": "Exemplo fictício — cadastro ativo na fonte",
+      "summary": "Simulação: a fonte informaria cadastro ativo. Cadastro ativo não comprova a legitimidade de uma oferta.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Situação cadastral simulada: ATIVA."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "empresa.falso",
+      "type": "empresa",
+      "situacao": "falso",
+      "entradaExemplo": "CNPJ fictício XX.XXX.XXX/0001-XX",
+      "status": "irregular_source",
+      "title": "Exemplo fictício — situação irregular na fonte",
+      "summary": "Simulação: a fonte informaria que este CNPJ está baixado. A situação cadastral não comprova intenção de fraude.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Situação cadastral simulada: BAIXADA."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "empresa.inconclusivo",
+      "type": "empresa",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "CNPJ fictício XX.XXX.XXX/0001-XX",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — cadastro não localizado",
+      "summary": "Simulação: a fonte não localizaria este CNPJ.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Cadastro simulado não localizado na fonte."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "empresa.formato_valido",
+      "type": "empresa",
+      "situacao": "formato_valido",
+      "entradaExemplo": "CNPJ fictício XX.XXX.XXX/0001-XX",
+      "status": "format_valid",
+      "title": "Exemplo fictício — formato de CNPJ válido",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: só os dígitos verificadores foram conferidos.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Dígitos verificadores simulados conferem."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "link.positivo",
+      "type": "link",
+      "situacao": "positivo",
+      "entradaExemplo": "https://loja-ficticia.exemplo.invalid",
+      "status": "format_valid",
+      "title": "Exemplo fictício — domínio registrado",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: o domínio estaria registrado, mas isso não prova que o conteúdo é legítimo.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Registro simulado: domínio ativo há mais de 30 dias."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "link.falso",
+      "type": "link",
+      "situacao": "falso",
+      "entradaExemplo": "https://loja-ficticia.exemplo.invalid",
+      "status": "high_risk",
+      "title": "Exemplo fictício — endereço com sinais de golpe",
+      "summary": "Simulação de alto risco: endereço que imita uma loja conhecida.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Sinal simulado: domínio parecido com o de uma marca.",
+        "Sinal simulado: oferta com preço muito abaixo do normal."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real com esses sinais, não pague nem responda. Confirme pelo canal oficial."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "link.inconclusivo",
+      "type": "link",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "https://loja-ficticia.exemplo.invalid",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — domínio não localizado",
+      "summary": "Simulação: a fonte de registro não localizaria o domínio.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Domínio simulado não localizado no registro."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "link.formato_valido",
+      "type": "link",
+      "situacao": "formato_valido",
+      "entradaExemplo": "https://loja-ficticia.exemplo.invalid",
+      "status": "format_valid",
+      "title": "Exemplo fictício — formato de endereço válido",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: endereço http/https com domínio, sem usuário, senha ou IP.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Formato simulado de URL válido."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "pix.positivo",
+      "type": "pix",
+      "situacao": "positivo",
+      "entradaExemplo": "chave Pix fictícia pagamentos@exemplo.invalid",
+      "status": "format_valid",
+      "title": "Exemplo fictício — código Pix com estrutura correta",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: estrutura e CRC do código conferem; o recebedor não foi confirmado.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "CRC simulado confere.",
+        "Recebedor simulado: LOJA FICTICIA."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confira no app do banco o nome de quem vai receber e o valor."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "pix.falso",
+      "type": "pix",
+      "situacao": "falso",
+      "entradaExemplo": "chave Pix fictícia pagamentos@exemplo.invalid",
+      "status": "high_risk",
+      "title": "Exemplo fictício — cobrança Pix com sinais de golpe",
+      "summary": "Simulação de alto risco: cobrança urgente para recebedor diferente do esperado.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Sinal simulado: pedido com urgência.",
+        "Sinal simulado: nome do recebedor diferente do esperado."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real com esses sinais, não pague nem responda. Confirme pelo canal oficial."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "pix.inconclusivo",
+      "type": "pix",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "chave Pix fictícia pagamentos@exemplo.invalid",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — código Pix com problema de formato",
+      "summary": "Simulação: o CRC do código não conferiria; o código pode ter sido alterado.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "CRC simulado não confere."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "pix.formato_valido",
+      "type": "pix",
+      "situacao": "formato_valido",
+      "entradaExemplo": "chave Pix fictícia pagamentos@exemplo.invalid",
+      "status": "format_valid",
+      "title": "Exemplo fictício — formato de chave Pix reconhecido",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: formato de chave do tipo e-mail; a chave e o titular não foram confirmados.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Formato simulado de chave Pix: e-mail."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "telefone.positivo",
+      "type": "telefone",
+      "situacao": "positivo",
+      "entradaExemplo": "telefone fictício (00) 00000-0000",
+      "status": "format_valid",
+      "title": "Exemplo fictício — telefone com DDD vigente",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: DDD e formato conferem; quem usa o número não foi confirmado.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "DDD simulado vigente.",
+        "Formato simulado de celular."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "telefone.falso",
+      "type": "telefone",
+      "situacao": "falso",
+      "entradaExemplo": "telefone fictício (00) 00000-0000",
+      "status": "high_risk",
+      "title": "Exemplo fictício — contato com sinais de golpe",
+      "summary": "Simulação de alto risco: número desconhecido que diz ser parente pedindo dinheiro.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Sinal simulado: foto de pessoa conhecida com número diferente.",
+        "Sinal simulado: pedido de transferência urgente."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real com esses sinais, não pague nem responda. Confirme pelo canal oficial."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "telefone.inconclusivo",
+      "type": "telefone",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "telefone fictício (00) 00000-0000",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — telefone com DDD inexistente",
+      "summary": "Simulação: o DDD informado não constaria como vigente.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "DDD simulado não vigente."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "telefone.formato_valido",
+      "type": "telefone",
+      "situacao": "formato_valido",
+      "entradaExemplo": "telefone fictício (00) 00000-0000",
+      "status": "format_valid",
+      "title": "Exemplo fictício — tamanho internacional compatível",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: só o tamanho do número internacional foi conferido.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Formato simulado E.164 compatível."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "mensagem.positivo",
+      "type": "mensagem",
+      "situacao": "positivo",
+      "entradaExemplo": "mensagem fictícia sobre encomenda retida",
+      "status": "format_valid",
+      "title": "Exemplo fictício — itens da mensagem com formato correto",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: link e telefone da mensagem têm formato correto; a mensagem em si não foi avaliada.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Link simulado com formato válido.",
+        "Telefone simulado com DDD vigente."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "mensagem.falso",
+      "type": "mensagem",
+      "situacao": "falso",
+      "entradaExemplo": "mensagem fictícia sobre encomenda retida",
+      "status": "high_risk",
+      "title": "Exemplo fictício — mensagem com sinais de golpe",
+      "summary": "Simulação de alto risco: mensagem de encomenda retida com taxa urgente.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Sinal simulado: pressa e ameaça de devolução.",
+        "Sinal simulado: link para pagamento fora do canal oficial."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real com esses sinais, não pague nem responda. Confirme pelo canal oficial."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "mensagem.inconclusivo",
+      "type": "mensagem",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "mensagem fictícia sobre encomenda retida",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — itens não conferidos",
+      "summary": "Simulação: um item da mensagem teria problema de formato ou não poderia ser conferido.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Item simulado não conferido."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "mensagem.formato_valido",
+      "type": "mensagem",
+      "situacao": "formato_valido",
+      "entradaExemplo": "mensagem fictícia sobre encomenda retida",
+      "status": "format_valid",
+      "title": "Exemplo fictício — formato dos itens correto",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: só o formato dos itens extraídos foi conferido.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Chave Pix simulada com formato válido."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "autenticidade.positivo",
+      "type": "autenticidade",
+      "situacao": "positivo",
+      "entradaExemplo": "código fictício CNF1.exemplo.ficticio",
+      "status": "verified",
+      "title": "Exemplo fictício — código emitido pelo Confere",
+      "summary": "Simulação: a assinatura conferiria com a chave do Confere. Isso não prova que a comunicação seja legítima.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Assinatura simulada válida."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "autenticidade.falso",
+      "type": "autenticidade",
+      "situacao": "falso",
+      "entradaExemplo": "código fictício CNF1.exemplo.ficticio",
+      "status": "high_risk",
+      "title": "Exemplo fictício — assinatura que não confere",
+      "summary": "Simulação de alto risco: o código teria sido alterado ou não emitido pelo Confere.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Assinatura simulada inválida."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real com esses sinais, não pague nem responda. Confirme pelo canal oficial."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "autenticidade.inconclusivo",
+      "type": "autenticidade",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "código fictício CNF1.exemplo.ficticio",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — chave de assinatura desconhecida",
+      "summary": "Simulação: o código indicaria uma chave que o servidor não reconhece.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Identificador de chave simulado desconhecido."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "autenticidade.formato_valido",
+      "type": "autenticidade",
+      "situacao": "formato_valido",
+      "entradaExemplo": "código fictício CNF1.exemplo.ficticio",
+      "status": "format_valid",
+      "title": "Exemplo fictício — estrutura de código válida",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: só a estrutura do código foi conferida, sem a assinatura.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Estrutura simulada CNF1 válida."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "documento.positivo",
+      "type": "documento",
+      "situacao": "positivo",
+      "entradaExemplo": "documento fictício contrato-exemplo.pdf",
+      "status": "verified",
+      "title": "Exemplo fictício — assinatura digital do documento válida",
+      "summary": "Simulação: a assinatura digital do documento conferiria. A modalidade documento ainda é planejada; não há análise real.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Assinatura digital simulada válida."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "documento.falso",
+      "type": "documento",
+      "situacao": "falso",
+      "entradaExemplo": "documento fictício contrato-exemplo.pdf",
+      "status": "high_risk",
+      "title": "Exemplo fictício — documento com sinais de adulteração",
+      "summary": "Simulação de alto risco: o documento teria sido alterado depois de assinado.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Sinal simulado: assinatura não corresponde ao conteúdo."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real com esses sinais, não pague nem responda. Confirme pelo canal oficial."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "documento.inconclusivo",
+      "type": "documento",
+      "situacao": "inconclusivo",
+      "entradaExemplo": "documento fictício contrato-exemplo.pdf",
+      "status": "inconclusive",
+      "title": "Exemplo fictício — documento sem assinatura conferível",
+      "summary": "Simulação: o documento não teria assinatura que pudesse ser conferida.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Assinatura simulada ausente."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    },
+    {
+      "id": "documento.formato_valido",
+      "type": "documento",
+      "situacao": "formato_valido",
+      "entradaExemplo": "documento fictício contrato-exemplo.pdf",
+      "status": "format_valid",
+      "title": "Exemplo fictício — formato de arquivo válido",
+      "summary": "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial. Simulação: só o tipo e o tamanho do arquivo foram conferidos.",
+      "evidence": [
+        "Exemplo fictício: cenário simulado do laboratório.",
+        "Formato simulado de PDF válido."
+      ],
+      "sources": [],
+      "limitations": [
+        "Cenário simulado do laboratório: não se refere a pessoa, empresa ou conteúdo real, e nenhuma fonte foi consultada."
+      ],
+      "recommendations": [
+        "Em uma situação real, confirme pelo canal oficial antes de clicar, pagar ou compartilhar dados."
+      ],
+      "demonstrative": true
+    }
+  ]
+}

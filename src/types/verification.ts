@@ -6,7 +6,13 @@ export type VerificationType =
   | "telefone"
   | "empresa"
   | "autenticidade";
-export type Status = "verified" | "format_valid" | "inconclusive" | "high_risk";
+/** irregular_source: a fonte informa situação cadastral irregular (não é veredito de fraude). */
+export type Status =
+  | "verified"
+  | "format_valid"
+  | "inconclusive"
+  | "high_risk"
+  | "irregular_source";
 /** Frase fixa exibida na camada "Formato válido" (sem o complemento do servidor). */
 export const FORMAT_VALID_FIXED =
   "O formato está correto, mas isso não comprova que o conteúdo é legítimo.";

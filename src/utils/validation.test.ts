@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { demoResult } from "../services/api";
 import {
   validateInput,
   validCnpj,
@@ -40,9 +41,6 @@ describe("Validações de entrada", () => {
     });
     expect(await validateFile(file)).not.toBe("");
   });
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
   it("não aplica exemplos a dados reais", () => {
     for (const status of [
       "verified",
@@ -56,7 +54,4 @@ describe("Validações de entrada", () => {
       expect(result.summary).toContain("não foi classificado");
     }
   });
-=======
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
->>>>>>> Stashed changes
 });

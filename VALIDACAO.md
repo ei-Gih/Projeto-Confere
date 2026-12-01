@@ -81,6 +81,13 @@
 - B1: a emissão recusa qualquer `Sec-Fetch-Site` (`cross-site`, `same-site`, `same-origin` ou `none`), além de `Origin`, porque só navegadores enviam esse cabeçalho. O tamanho mínimo do token (32) é medido após `trim`.
 - Testes: `server/auditoria.node.mjs` (7 casos). `npm run test:api`: 79 casos. `npm test`: 50 casos, incluindo os testes do Front. Build aprovado.
 
+## Situação irregular na fonte e modo laboratório (revisão 10)
+
+- `irregular_source`: CNPJ numérico com situação 1 (NULA), 3 (SUSPENSA), 4 (INAPTA) ou 8 (BAIXADA) na BrasilAPI. O título é "Situação irregular na fonte" e o resumo é "A fonte informa que este CNPJ está <nulo|suspenso|inapto|baixado> na base consultada.". A evidência traz a situação e a data da situação, a fonte vem com `checkedAt` e `limitations[0]` é "A situação cadastral não comprova intenção de fraude.". CNPJ ativo continua `verified`; alfanumérico e não localizado continuam `inconclusive`. O Front incluiu o status no tipo, no `isResult` e na tela.
+- Caso real do laboratório (E07): CNPJ público 06.351.209/0001-86 (VARIG AGROPECUARIA S/A). Na consulta de 01/12/2026, às 18h56 de São Paulo, a BrasilAPI informou situação 8 BAIXADA desde 1999-03-10. Pelo backend local, o resultado foi HTTP 200 com `irregular_source`.
+- Modo laboratório (`server/laboratorio.mjs`): liga só com `CONFERE_LAB=1` e nunca com `NODE_ENV=production`. Em Pix, mensagem ou link, um valor que contenha `laboratorio-fictio@exemplo.invalid` volta `high_risk` com "Exemplo fictício de alto risco", `demonstrative: true`, sem fonte e sem consulta externa. Desligado, o identificador é texto comum. CNPJ inválido continua recusado.
+- `npm run test:api`: 90 casos (CNPJ 17, laboratório 5). `npm test`: 52. Build aprovado.
+
 ## Validações anteriores
 
 - Build de produção e checagem TypeScript executados.
@@ -98,14 +105,6 @@
 - Upload e leitura de QR Code por imagem: implementação presente, mas teste interativo interrompido por expiração da sessão da ferramenta de navegador.
 - Câmera: requer teste em hardware e permissão do usuário.
 - Revisão visual completa de todas as telas em todos os tamanhos e reconferência visual do ajuste de upload.
-<<<<<<< Updated upstream
-- Reputação, assinatura e análise de documentos seguem sem integração.
-=======
-<<<<<<< HEAD
 - Reputação e análise de documentos seguem demonstrativas. A verificação de assinatura está implementada (fase 4) e foi testada com a chave real gerada na revisão 08.
-=======
-- Reputação, assinatura e análise de documentos seguem sem integração.
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
->>>>>>> Stashed changes
 
 Somente consultas com API habilitada retornam resultados.

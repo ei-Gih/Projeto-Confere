@@ -3,6 +3,7 @@ import {
   ShieldAlert,
   CircleHelp,
   CircleCheck,
+  CircleAlert,
   ExternalLink,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -20,6 +21,7 @@ const icons: Record<Status, typeof ShieldCheck> = {
   format_valid: CircleCheck,
   inconclusive: CircleHelp,
   high_risk: ShieldAlert,
+  irregular_source: CircleAlert,
 };
 
 function checkedDate(value?: string) {
@@ -59,13 +61,15 @@ export function ResultCard({ result }: { result: VerificationResult }) {
     result.evidence.some((e) => e.trim()) &&
     verifiedSources.length > 0;
   const isFormatValid = result.status === "format_valid";
+  // Status de fonte irregular não usa a palavra "golpe": é orientação, não veredito.
+  const signsLabel =
+    result.status === "irregular_source"
+      ? "Sinais de atenção comuns:"
+      : "Sinais comuns de golpe:";
   const tone = isVerified && !isVerifiedWithSource ? "neutral" : result.status;
 
   return (
     <article className="result-card">
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
       {result.demonstrative && (
         <div className="demo-banner">
           <strong>Demonstração — exemplo fictício</strong>
@@ -74,11 +78,6 @@ export function ResultCard({ result }: { result: VerificationResult }) {
       )}
       <div className={`result-heading ${tone}`}>
         <Icon size={44} aria-hidden="true" />
-=======
->>>>>>> Stashed changes
-      <div className={`result-heading ${result.status}`}>
-        <Icon size={44} />
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
         <p className="eyebrow">
           {verifications.find((v) => v.type === result.type)?.name}
         </p>
@@ -149,7 +148,6 @@ export function ResultCard({ result }: { result: VerificationResult }) {
             )}
           </ul>
         </section>
-<<<<<<< HEAD
 
         {!isVerified && (
           <section>
@@ -184,28 +182,6 @@ export function ResultCard({ result }: { result: VerificationResult }) {
           </section>
         )}
 
-=======
-        <section>
-          <h2>Fontes consultadas</h2>
-          {result.sources.length ? (
-            <ul>
-              {result.sources.map((s, i) => (
-                <li key={i}>
-                  {safeUrl(s.url) ? (
-                    <a href={safeUrl(s.url)} target="_blank" rel="noreferrer">
-                      {s.name} <ExternalLink size={14} />
-                    </a>
-                  ) : (
-                    s.name
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Nenhuma fonte foi informada pelo serviço.</p>
-          )}
-        </section>
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
         {result.type === "empresa" && result.company && (
           <section>
             <h2>Dados da empresa</h2>
@@ -243,7 +219,7 @@ export function ResultCard({ result }: { result: VerificationResult }) {
           </p>
           {result.alertSignals?.length ? (
             <>
-              <p>Sinais comuns de golpe:</p>
+              <p>{signsLabel}</p>
               <ul>
                 {result.alertSignals.map((signal) => {
                   const href = safeUrl(signal.source.url);
@@ -271,7 +247,7 @@ export function ResultCard({ result }: { result: VerificationResult }) {
             </>
           ) : (
             <>
-              <p>Sinais comuns de golpe:</p>
+              <p>{signsLabel}</p>
               <ul>
                 {WARNING_SIGNS.map((sign) => (
                   <li key={sign}>{sign}</li>

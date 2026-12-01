@@ -706,16 +706,27 @@ select {
   gap: 8px;
   font-size: 0.85rem;
 }
+/* Aviso de exemplo fictício: faixa fina, neutra e legível, sem destaque de cor. */
 .demo-banner {
-  background: #fff3d9;
-  color: #784114;
-  padding: 15px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  background: #f1f3f2;
+  color: #33413b;
+  padding: 6px 14px;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--border);
 }
 .demo-banner strong,
 .demo-banner span {
-  display: block;
+  display: inline;
+  font-weight: 600;
+}
+.demo-banner span {
+  font-weight: 400;
 }
 .result-heading {
   text-align: center;
@@ -779,6 +790,10 @@ select {
 .source-date {
   color: #52665c;
   font-size: 0.9rem;
+}
+.irregular_source {
+  background: #ffedd5;
+  color: #9a3412;
 }
 .high_risk {
   background: #fee2e2;

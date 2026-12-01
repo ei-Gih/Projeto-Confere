@@ -13,7 +13,9 @@ const hasDate = (value) => typeof value === "string" && !Number.isNaN(Date.parse
  */
 export function enforceEvidence(result) {
   if (!result || typeof result !== "object" || result.status === "inconclusive") return result;
-  if (!["verified", "format_valid", "high_risk"].includes(result.status)) return result;
+  // Exemplos fictícios do modo laboratório são marcados como demonstração e não têm fonte.
+  if (result.demonstrative === true) return result;
+  if (!["verified", "format_valid", "high_risk", "irregular_source"].includes(result.status)) return result;
   const evidenceOk =
     Array.isArray(result.evidence) &&
     result.evidence.some((item) => typeof item === "string" && item.trim());

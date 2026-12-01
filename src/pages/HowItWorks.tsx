@@ -19,18 +19,10 @@ export function HowItWorks() {
       </header>
       <section className="flow" aria-label="Fluxo proposto de verificação">
         <p className="demo-note">
-<<<<<<< Updated upstream
-          O Confere consulta dados cadastrais por CNPJ quando a API está habilitada.
-=======
-<<<<<<< HEAD
           Fluxo previsto para a plataforma. Quando o serviço está configurado,
           CNPJ, domínios .br, Pix, telefone, mensagem e autenticidade têm
           verificações reais; as demais modalidades e a busca por nome de empresa
           são demonstrativas.
-=======
-          O Confere consulta dados cadastrais por CNPJ quando a API está habilitada.
->>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
->>>>>>> Stashed changes
         </p>
         {[
           {

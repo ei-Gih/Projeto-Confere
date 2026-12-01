@@ -11,6 +11,10 @@ import {
   ISSUABLE_TYPES,
 } from "./autenticidade.mjs";
 import { createMessageVerifier, messageInput } from "./mensagem.mjs";
+import { labModeFromEnv, labResult, loadScenarios, scenarioList, scenarioResult } from "./laboratorio.mjs";
+
+const LAB_ROUTES = { "/api/laboratorio/cenarios": "GET", "/api/laboratorio/cenario": "POST" };
+const MAX_LAB_BODY = 1024;
 import { guidanceFor } from "./orientacao.mjs";
 import { enforceEvidence } from "./resultado.mjs";
 import { pixInput, verifyPix } from "./pix.mjs";
@@ -81,7 +85,12 @@ function send(response, status, body, headers = {}) {
 export function createVerificationServer(
   lookupCnpj = createCnpjLookup(),
   lookupDomain = createRdapLookup(),
-  { authenticity = authenticityFromEnv(), resolveTxt, ...handlers } = {},
+  {
+    authenticity = authenticityFromEnv(),
+    resolveTxt,
+    labMode = labModeFromEnv(),
+    ...handlers
+  } = {},
 ) {
   let windowStart = Date.now();
   let requests = 0;
@@ -100,18 +109,51 @@ export function createVerificationServer(
     "/api/issue/autenticidade": (type) => issuer.issue(type),
     ...handlers,
   };
+  // Catálogo de cenários simulados: carregado e validado só com o modo ligado.
+  const catalog = labMode ? loadScenarios() : undefined;
+
+  async function handleLab(request, response) {
+    if (request.method === "GET") return send(response, 200, scenarioList(catalog));
+    if (!/^application\/json\s*(;|$)/i.test(request.headers["content-type"] || ""))
+      return send(response, 415, { error: "Use application/json." });
+    if (Number(request.headers["content-length"]) > MAX_LAB_BODY)
+      return send(response, 413, { error: "Requisição muito grande." }, { connection: "close" });
+    let body;
+    try {
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+        size += chunk.length;
+        if (size > MAX_LAB_BODY)
+          return send(response, 413, { error: "Requisição muito grande." }, { connection: "close" });
+        chunks.push(chunk);
+      }
+      body = JSON.parse(Buffer.concat(chunks, size).toString("utf8"));
+    } catch {
+      return send(response, 400, { error: "Requisição inválida." });
+    }
+    const result =
+      body && typeof body.type === "string" && typeof body.situacao === "string"
+        ? scenarioResult(catalog, body.type, body.situacao)
+        : undefined;
+    if (!result) return send(response, 400, { error: "Escolha uma modalidade e uma situação do catálogo." });
+    return send(response, 200, { id: randomUUID(), ...guidanceFor(result.type), ...result });
+  }
 
   return createServer(
     { requestTimeout: 10_000, headersTimeout: 5000 },
     async (request, response) => {
       const route = ROUTES[request.url];
-      if (!route) {
+      // Rotas do laboratório só existem com o modo ligado; senão, 404.
+      const labMethod = labMode ? LAB_ROUTES[request.url] : undefined;
+      if (!route && !labMethod) {
         return send(response, 404, { error: "Verificação indisponível." });
       }
-      if (request.method !== "POST") {
-        return send(response, 405, { error: "Use POST." }, { allow: "POST" });
+      const allowed = labMethod ?? "POST";
+      if (request.method !== allowed) {
+        return send(response, 405, { error: `Use ${allowed}.` }, { allow: allowed });
       }
-      if (route.issue && !issuer) {
+      if (route?.issue && !issuer) {
         // Emissão desativada sem chave e token.
         return send(response, 404, { error: "Verificação indisponível." });
       }
@@ -142,6 +184,7 @@ export function createVerificationServer(
           },
         );
       }
+      if (labMethod) return handleLab(request, response);
       if (route.issue) {
         // Conta no limite antes do token (M2). Nunca acessível pelo navegador:
         // recusa Origin e qualquer Sec-Fetch-Site, que só navegadores enviam (B1).
@@ -169,6 +212,7 @@ export function createVerificationServer(
         return tooLarge();
 
       let input;
+      let lab;
       try {
         const chunks = [];
         let size = 0;
@@ -187,11 +231,15 @@ export function createVerificationServer(
           [...form].length === 2 &&
           route.methods.includes(form.get("method")) &&
           typeof value === "string"
-        )
-          input = route.parse(value, form.get("method"));
+        ) {
+          lab = labResult(labMode, request.url, value);
+          if (!lab) input = route.parse(value, form.get("method"));
+        }
       } catch {
         return send(response, 400, { error: "Requisição inválida." });
       }
+      if (lab)
+        return send(response, 200, { id: randomUUID(), ...guidanceFor(lab.type), ...lab });
       if (!input) return send(response, 400, { error: route.invalid });
 
       try {
@@ -223,5 +271,7 @@ if (
 ) {
   createVerificationServer().listen(8787, "127.0.0.1", () => {
     console.log("API do Confere em http://127.0.0.1:8787");
+    if (labModeFromEnv())
+      console.log("ATENÇÃO: modo laboratório ativo (CONFERE_LAB=1). Não use em produção.");
   });
 }

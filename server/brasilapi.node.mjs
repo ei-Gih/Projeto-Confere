@@ -78,6 +78,36 @@ test("CNPJ alfanumérico ativo na fonte fica inconclusivo com limitação explí
   assert.match(result.limitations[0], /não deve ser usado como prova/);
 });
 
+for (const [code, source, label] of [[1, "NULA", "nulo"], [3, "SUSPENSA", "suspenso"], [4, "INAPTA", "inapto"], [8, "BAIXADA", "baixado"]]) {
+  test(`situação ${code} (${source}) gera irregular_source com fonte, data e limitação`, async () => {
+    const lookup = createCnpjLookup(async () =>
+      Response.json({ ...company, situacao_cadastral: code, data_situacao_cadastral: "1999-03-10" }),
+    );
+    const result = await lookup(cnpj);
+    assert.equal(result.status, "irregular_source");
+    assert.equal(result.title, "Situação irregular na fonte");
+    assert.equal(result.summary, `A fonte informa que este CNPJ está ${label} na base consultada.`);
+    assert.ok(result.evidence.includes(`Situação cadastral na fonte: ${source}.`));
+    assert.ok(result.evidence.includes("Data da situação cadastral na fonte: 1999-03-10."));
+    assert.equal(result.limitations[0], "A situação cadastral não comprova intenção de fraude.");
+    assert.ok(result.sources[0].name && !Number.isNaN(Date.parse(result.sources[0].checkedAt)));
+    assert.doesNotMatch(JSON.stringify(result), /golpe|fraudulent|é fraude/i);
+  });
+}
+
+test("CNPJ alfanumérico com situação irregular continua inconclusive", async () => {
+  const alphanumeric = "00000000E08G12";
+  const lookup = createCnpjLookup(async () =>
+    Response.json({ cnpj: alphanumeric, razao_social: "X", situacao_cadastral: 8 }),
+  );
+  assert.equal((await lookup(alphanumeric)).status, "inconclusive");
+});
+
+test("CNPJ não encontrado continua inconclusive", async () => {
+  const lookup = createCnpjLookup(async () => Response.json({ type: "not_found" }, { status: 404 }));
+  assert.equal((await lookup(cnpj)).status, "inconclusive");
+});
+
 test("CNPJ numérico ativo com evidência continua verificado", async () => {
   const lookup = createCnpjLookup(async () => Response.json(company));
   const result = await lookup(cnpj);

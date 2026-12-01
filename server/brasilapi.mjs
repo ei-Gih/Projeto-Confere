@@ -17,6 +17,14 @@ const REGISTRATION_STATUSES = new Map([
   [4, "INAPTA"],
   [8, "BAIXADA"],
 ]);
+// Situações da fonte que geram "irregular_source" (1, 3, 4 e 8), com a forma
+// usada no resumo ("este CNPJ está ...").
+const IRREGULAR_STATUSES = new Map([
+  ["NULA", "nulo"],
+  ["SUSPENSA", "suspenso"],
+  ["INAPTA", "inapto"],
+  ["BAIXADA", "baixado"],
+]);
 
 async function readJson(response) {
   const reader = response.body?.getReader();
@@ -103,6 +111,37 @@ async function lookup(cnpj, fetchSource) {
   const active = Boolean(
     !alphanumeric && legalName && registrationStatus === "ATIVA",
   );
+  const company = {
+    cnpj,
+    legalName,
+    registrationStatus,
+    tradeName: optionalText(data.nome_fantasia),
+    openedAt: optionalText(data.data_inicio_atividade),
+  };
+
+  // Situação irregular informada pela fonte (só CNPJ numérico). É fato
+  // cadastral, nunca acusação de golpe ou fraude.
+  if (!alphanumeric && IRREGULAR_STATUSES.has(registrationStatus)) {
+    const since = optionalText(data.data_situacao_cadastral);
+    return {
+      ...result,
+      status: "irregular_source",
+      title: "Situação irregular na fonte",
+      summary: `A fonte informa que este CNPJ está ${IRREGULAR_STATUSES.get(registrationStatus)} na base consultada.`,
+      evidence: [
+        ...evidence,
+        ...(since ? [`Data da situação cadastral na fonte: ${since}.`] : []),
+      ],
+      limitations: [
+        "A situação cadastral não comprova intenção de fraude.",
+        ...result.limitations,
+      ],
+      recommendations: [
+        "Antes de pagar ou fechar negócio, confirme a situação da empresa e a comunicação por um canal oficial independente.",
+      ],
+      company,
+    };
+  }
 
   return {
     ...result,
@@ -122,13 +161,7 @@ async function lookup(cnpj, fetchSource) {
         ]
       : result.limitations,
     evidence,
-    company: {
-      cnpj,
-      legalName,
-      registrationStatus,
-      tradeName: optionalText(data.nome_fantasia),
-      openedAt: optionalText(data.data_inicio_atividade),
-    },
+    company,
   };
 }
 

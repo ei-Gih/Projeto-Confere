@@ -121,7 +121,7 @@ export function VerificationForm({ type }: { type: VerificationType }) {
             <p>{definition.description}</p>
           </div>
           {loading ? (
-            <LoadingAnalysis />
+            <LoadingAnalysis demonstrative={!usesRealVerification(type, method)} />
           ) : (
             <form
               noValidate

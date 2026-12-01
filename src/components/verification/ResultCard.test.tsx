@@ -178,3 +178,62 @@ describe("ResultCard — verde exige evidência e fonte completa", () => {
     expect(completeSources(base as VerificationResult)).toEqual([]);
   });
 });
+
+describe("ResultCard — irregular_source", () => {
+  const irregular = {
+    title: "Situação irregular na fonte",
+    summary:
+      "A fonte informa que este CNPJ está baixado na base consultada.",
+    evidence: [
+      "Razão social: VARIG AGROPECUARIA S/A",
+      "Situação cadastral na fonte: BAIXADA.",
+      "Data da situação cadastral na fonte: 1999-01-01",
+    ],
+    sources: [
+      {
+        name: "BrasilAPI — CNPJ",
+        url: "https://brasilapi.com.br/api/cnpj/v1/06351209000186",
+        checkedAt: "2026-12-01T12:00:00.000Z",
+      },
+    ],
+    limitations: ["A situação cadastral não comprova intenção de fraude."],
+    company: { legalName: "VARIG AGROPECUARIA S/A", cnpj: "06351209000186" },
+  };
+
+  it("renderiza título, resumo, fonte, data e limitação do servidor, com a classe própria", () => {
+    const html = render({ ...irregular, status: "irregular_source", type: "empresa" });
+    expect(html).toContain("Situação irregular na fonte");
+    expect(html).toContain("A fonte informa que este CNPJ está baixado");
+    expect(html).toContain("BrasilAPI — CNPJ");
+    expect(html).toContain("A situação cadastral não comprova intenção de fraude.");
+    expect(html).toContain('class="result-heading irregular_source"');
+    expect(html).not.toContain('class="result-heading verified"');
+    expect(html).not.toContain('class="result-heading high_risk"');
+  });
+
+  it("não usa a palavra golpe, e fraude só na limitação exigida", () => {
+    const html = render({ ...irregular, status: "irregular_source", type: "empresa" });
+    expect(html).not.toMatch(/golpe/i);
+    const withoutLimitation = html.replace("A situação cadastral não comprova intenção de fraude.", "");
+    expect(withoutLimitation).not.toMatch(/fraude/i);
+    expect(html).toContain("Sinais de atenção comuns:");
+  });
+});
+
+describe("ResultCard — caso de laboratório", () => {
+  it("high_risk demonstrativo mostra o aviso de exemplo fictício, sem verde", () => {
+    const html = render({
+      status: "high_risk",
+      demonstrative: true,
+      title: "Exemplo fictício de alto risco",
+      summary: "Exemplo fictício para demonstração.",
+      sources: [],
+      evidence: ["Exemplo fictício de alto risco."],
+    });
+    expect(html).toContain("Demonstração — exemplo fictício");
+    expect(html).toContain("Exemplo fictício de alto risco");
+    expect(html).toContain('class="result-heading high_risk"');
+    expect(html).not.toContain("Verificado com fonte");
+    expect(html).not.toContain('class="result-heading verified"');
+  });
+});
