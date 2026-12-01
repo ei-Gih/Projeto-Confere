@@ -89,6 +89,19 @@ export const verifications = [
   label: string;
   help: string;
 }[];
+/** Fontes por modalidade quando o serviço está configurado. */
+const realSources: Record<VerificationType, string> = {
+  link: "Domínios .br pelo RDAP do Registro.br. Outros domínios não são consultados.",
+  empresa: "CNPJ numérico pela BrasilAPI. A busca por nome é demonstrativa.",
+  pix: "Conferência de formato no servidor do Confere. Não consulta bancos nem o DICT.",
+  telefone: "Formato e DDD pela lista pública da Anatel. Não consulta operadoras.",
+  mensagem:
+    "Itens extraídos e conferidos no servidor. Só domínios .br são consultados no Registro.br.",
+  autenticidade:
+    "Assinatura do Confere e registros DNS (SPF, DMARC, DKIM). Sem chave real configurada, não comprova origem.",
+  documento:
+    "Nenhuma fonte externa. Validação local de tipo e tamanho; o conteúdo não é analisado.",
+};
 export const methodology = verifications.map((v) => ({
   ...v,
   methodology:
@@ -97,6 +110,18 @@ export const methodology = verifications.map((v) => ({
       : v.type === "pix"
         ? "Leitura local de QR Codes por câmera ou imagem e identificação do formato de entrada. Não há consulta de beneficiário."
         : "Validação local do preenchimento e, quando aplicável, do formato informado.",
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+  sources: realSources[v.type],
+  criteria:
+    "Com o serviço configurado (VITE_API_BASE_URL), o status vem do servidor do Confere e segue o modelo de três camadas: Verificado com fonte, Formato válido e sinais de alerta como orientação. Sem o serviço configurado, o resultado é um exemplo fixo, independente do conteúdo enviado.",
+  limitations:
+    "Mesmo com o serviço, não há garantia de origem nem avaliação completa de fraude. Sem o serviço configurado, a tela é demonstrativa e não analisa o dado informado.",
+  additional:
+    "Resultados reais trazem evidência e fonte com link e data. O status 'verificado' só aparece com fonte completa.",
+=======
+>>>>>>> Stashed changes
   sources:
     v.type === "empresa"
       ? "BrasilAPI para consulta por CNPJ."
@@ -104,4 +129,8 @@ export const methodology = verifications.map((v) => ({
   criteria: "O resultado depende dos dados retornados pela API habilitada.",
   limitations: "Sem uma integração disponível, a consulta não gera resultado.",
   additional: "Dados cadastrais não comprovam a legitimidade de uma oferta.",
+<<<<<<< Updated upstream
+=======
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
+>>>>>>> Stashed changes
 }));

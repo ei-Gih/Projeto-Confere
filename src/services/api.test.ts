@@ -270,6 +270,111 @@ describe("verify — modalidade e evidência", () => {
     },
   );
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+  it("aceita format_valid com fonte datada e rebaixa sem fonte", async () => {
+    const formatValid = {
+      ...validResult,
+      type: "pix",
+      status: "format_valid",
+      sources: [
+        {
+          name: "Regras de formato do BR Code",
+          url: "https://www.bcb.gov.br/estabilidadefinanceira/pix",
+          checkedAt: "2026-11-30T21:00:00.000Z",
+        },
+      ],
+    };
+    const fetchMock = vi.fn(async () => jsonResponse(formatValid));
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    await expect(
+      verify("pix", { value: "000201", method: "colar" }),
+    ).resolves.toMatchObject({ status: "format_valid" });
+    fetchMock.mockImplementationOnce(async () =>
+      jsonResponse({ ...formatValid, sources: [] }),
+    );
+    await expect(
+      verify("pix", { value: "000201", method: "colar" }),
+    ).resolves.toMatchObject({ status: "inconclusive" });
+    fetchMock.mockImplementationOnce(async () =>
+      jsonResponse({
+        ...formatValid,
+        sources: [{ name: "x", checkedAt: "não é data" }],
+      }),
+    );
+    await expect(
+      verify("pix", { value: "000201", method: "colar" }),
+    ).rejects.toThrow("resposta inválida");
+  });
+
+  it("aceita nextSteps e alertSignals opcionais e recusa formatos inválidos", async () => {
+    const guidance = {
+      nextSteps: ["Fale com a empresa pelos canais oficiais."],
+      alertSignals: [
+        {
+          text: "Perfil que não aparece na página oficial da empresa.",
+          source: {
+            name: "Polícia Federal e CERT.br — Golpes: Evite Fraudes",
+            url: "https://www.gov.br/pf/",
+            checkedAt: "2026-11-30T21:40:00-03:00",
+          },
+        },
+      ],
+    };
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ ...validResult, ...guidance }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    const call = () =>
+      verify("empresa", { value: "11222333000181", method: "cnpj" });
+    await expect(call()).resolves.toMatchObject({
+      status: validResult.status,
+      ...guidance,
+    });
+    fetchMock.mockImplementationOnce(async () => jsonResponse(validResult));
+    await expect(call()).resolves.not.toHaveProperty("nextSteps");
+    for (const bad of [
+      { nextSteps: "texto" },
+      { nextSteps: [1] },
+      { alertSignals: [{ text: "x" }] },
+      { alertSignals: [{ text: "x", source: { name: 1 } }] },
+      {
+        alertSignals: [
+          { text: "x", source: { name: "y", checkedAt: "não é data" } },
+        ],
+      },
+    ]) {
+      fetchMock.mockImplementationOnce(async () =>
+        jsonResponse({ ...validResult, ...bad }),
+      );
+      await expect(call()).rejects.toThrow("resposta inválida");
+    }
+  });
+
+  it("mantém buscas por nome e modalidades com arquivos no modo local", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    const results = Promise.all([
+      verify("empresa", { value: "Exemplo", method: "nome" }),
+      verify("documento", {
+        value: "",
+        file: new File(["exemplo"], "arquivo.pdf"),
+      }),
+    ]);
+    await vi.advanceTimersByTimeAsync(650);
+    expect((await results).map((result) => result.demonstrative)).toEqual([
+      true,
+      true,
+    ]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+=======
+>>>>>>> Stashed changes
   it.each(["", BASE])(
     "não envia modalidades sem integração (%s)",
     async (base) => {
@@ -289,4 +394,8 @@ describe("verify — modalidade e evidência", () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+<<<<<<< Updated upstream
+=======
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
+>>>>>>> Stashed changes
 });

@@ -8,5 +8,13 @@ export const MAX_UPLOAD_BYTES =
   1024 *
   1024;
 export function usesRealVerification(type: string, method?: string) {
-  return Boolean(API_BASE_URL) && type === "empresa" && method === "cnpj";
+  return (
+    Boolean(API_BASE_URL) &&
+    ((type === "empresa" && method === "cnpj") ||
+      type === "link" ||
+      type === "pix" ||
+      type === "telefone" ||
+      type === "mensagem" ||
+      type === "autenticidade")
+  );
 }

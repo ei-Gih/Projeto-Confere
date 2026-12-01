@@ -1,12 +1,326 @@
 {
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+  "revision": "09",
+  "date": "2026-11-30",
+=======
+>>>>>>> Stashed changes
   "revision": "05",
   "date": "2026-11-29",
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
   "timezone": "America/Sao_Paulo",
   "title": "Documentação do projeto e continuidade entre IAs",
   "pages": [
     {
       "title": "1. Produto, escopo e estado atual",
       "sections": [
+<<<<<<< HEAD
+        {
+          "heading": "Identidade",
+          "paragraphs": [
+            "Confere é uma plataforma pública de segurança digital de autoria de Gisele. Slogan: Antes de confiar, confirme. Frase complementar: Sua segurança começa antes do clique.",
+            "Objetivo: ajudar pessoas de diferentes idades e níveis de conhecimento a avaliar informações antes de clicar, pagar ou compartilhar dados."
+          ]
+        },
+        {
+          "heading": "Situação desta entrega",
+          "paragraphs": [
+            "Aplicação 0.2.0 com backend local. Sem VITE_API_BASE_URL, todas as verificações ficam no modo demonstrativo. Com a API configurada: Empresa por CNPJ consulta a BrasilAPI; Site ou link consulta o RDAP do Registro.br (só .br); Pix, telefone e mensagem são conferidos localmente no servidor; Autenticidade verifica códigos assinados pelo Confere e publicações SPF, DMARC e DKIM via DNS sobre HTTPS. Busca de empresa por nome e documento continuam demonstrativas.",
+            "Status possíveis: verified, format_valid, inconclusive e high_risk. Checagens só de formato nunca usam verified. O fluxo no navegador foi conferido localmente para Pix, link e telefone; produção não foi homologada."
+          ]
+        },
+        {
+          "heading": "O que não existe ainda",
+          "bullets": [
+            "Consulta de empresa por nome, reputação de sites ou telefones e validação autorizada de beneficiário Pix.",
+            "Análise de fraude, OCR, metadados ou adulteração de documentos (fase 5, planejada).",
+            "Cadastro real de canais oficiais de empresas: fora do escopo do MVP de apresentação; se exibido, só com dados fictícios rotulados como demonstração.",
+            "Contas, banco de dados, histórico persistente de análises, pagamentos ou publicação em produção."
+          ]
+        },
+        {
+          "heading": "Diretriz de continuidade",
+          "paragraphs": [
+            "A cada atualização entregue ou nova versão, atualizar este PDF, preservar a versão anterior e entregar o arquivo atual. O PDF oferece contexto para outra IA; o código-fonte continua sendo necessário para implementar alterações."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2. Funcionalidades e navegação",
+      "sections": [
+        {
+          "heading": "Mapa de rotas",
+          "table": {
+            "headers": [
+              "Rota",
+              "Comportamento implementado"
+            ],
+            "rows": [
+              [
+                "/",
+                "Início: seis cards e acesso à autenticidade."
+              ],
+              [
+                "/verificar/link",
+                "URL http/https, colar texto e validação local."
+              ],
+              [
+                "/verificar/mensagem",
+                "Texto multilinha, contador e colar mensagem."
+              ],
+              [
+                "/verificar/pix",
+                "Copia e cola, câmera e imagem de QR Code."
+              ],
+              [
+                "/verificar/documento",
+                "Upload PDF/JPG/PNG e informações do arquivo."
+              ],
+              [
+                "/verificar/telefone",
+                "País e máscara brasileira de telefone."
+              ],
+              [
+                "/verificar/empresa",
+                "Consulta por CNPJ quando habilitada. Busca por nome demonstrativa."
+              ],
+              [
+                "/verificar/autenticidade",
+                "Entrada e colagem de código de comunicação."
+              ],
+              [
+                "/resultado",
+                "Evidências, fontes, limites e recomendações."
+              ],
+              [
+                "/como-funciona",
+                "Fluxo explicativo e sete accordions de metodologia."
+              ],
+              [
+                "/sobre",
+                "Missão, princípios e compromissos do produto."
+              ],
+              [
+                "Demais caminhos",
+                "Página 404 personalizada."
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Fluxo de ponta a ponta",
+          "paragraphs": [
+            "Início > modalidade > entrada e validação > carregamento > resultado > nova verificação. O resultado é transmitido pelo estado da navegação do React Router, sem um histórico persistente. Abrir /resultado sem esse estado oferece iniciar uma consulta.",
+            "Cabeçalho compartilhado: início, como funciona e sobre. Menu mobile abre e fecha e se recolhe ao selecionar uma página. Os formulários são centralizados e as páginas institucionais permitem rolagem natural."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "3. Arquitetura e execução",
+      "sections": [
+        {
+          "heading": "Tecnologias",
+          "paragraphs": [
+            "React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4, React Router DOM 7, Lucide React, Inter local e ZXing. Testes com Vitest e formatação com Prettier. As versões exatas instaladas são definidas pelo package-lock.json, não apenas pelas faixas do package.json."
+          ]
+        },
+        {
+          "heading": "Mapa do código",
+          "table": {
+            "headers": [
+              "Local",
+              "Responsabilidade"
+            ],
+            "rows": [
+              [
+                "src/App.tsx e main.tsx",
+                "Entrada, providers de navegação e rotas."
+              ],
+              [
+                "src/components/layout/Layout.tsx",
+                "Cabeçalho, menu, rodapé e área principal."
+              ],
+              [
+                "src/components/verification/",
+                "Formulário por tipo, QRScanner, LoadingAnalysis e ResultCard."
+              ],
+              [
+                "src/components/ui/FileUpload.tsx",
+                "Seleção, arrastar/soltar e pré-visualização."
+              ],
+              [
+                "src/pages/",
+                "Home, About, HowItWorks, Results e NotFound."
+              ],
+              [
+                "src/data/ (verifications.ts, warningSigns.ts)",
+                "Modalidades, textos, ícones, metodologia e sinais de alerta fixos do front."
+              ],
+              [
+                "src/hooks/useVerification.ts",
+                "Envio, carregamento, erro e cancelamento."
+              ],
+              [
+                "src/services/api.ts",
+                "Camada REST e serviços das sete modalidades."
+              ],
+              [
+                "src/types/ e src/mocks/",
+                "Contratos e respostas fictícias separadas."
+              ],
+              [
+                "src/utils/ e src/config.ts",
+                "Validações, máscaras e configuração pública."
+              ],
+              [
+                "src/styles.css e public/",
+                "Tokens visuais, CSS responsivo e favicon."
+              ],
+              [
+                "server/",
+                "index.mjs (rotas), brasilapi, rdap, pix, telefone, mensagem, autenticidade, orientacao (nextSteps e alertSignals), resultado (texto fixo, fontes e evidência obrigatória) e testes *.node.mjs."
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Executar e conferir",
+          "paragraphs": [
+            "Requer Node.js 22.12 ou superior. Use npm ci para reproduzir o lockfile. Execute npm run dev, npm run build, npm run preview e npm test na raiz do projeto.",
+            "Para ativar a API localmente, defina VITE_API_BASE_URL=/api em .env.local e execute npm run dev:api em terminal separado. Execute npm run test:api para os testes do backend (server/*.node.mjs)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "4. Integração REST e contrato de dados",
+      "sections": [
+        {
+          "heading": "Configuração e requisição",
+          "paragraphs": [
+            "VITE_API_BASE_URL vazio mantém as demonstrações locais; para a API, use /api com o proxy do Vite e o servidor em 127.0.0.1:8787. Variáveis VITE_* são públicas.",
+            "Rotas POST multipart (value e method): /api/verify/empresa (cnpj), /link (url ou colar), /pix (colar, camera, imagem), /telefone (+55, +351, +1 ou +54), /mensagem (colar, até 10.000 caracteres) e /autenticidade (colar). Arquivos são rejeitados. O cliente usa credentials: omit e timeout de 20 s.",
+            "A BrasilAPI recebe só o CNPJ normalizado, com User-Agent fixo do Confere, prazo de 5 s, resposta até 256 KiB e cache de 60 s. O servidor aceita 30 requisições por minuto e corpos de até 4 KiB (48 KiB na mensagem)."
+          ]
+        },
+        {
+          "heading": "Resposta VerificationResult",
+          "table": {
+            "headers": [
+              "Campo",
+              "Tipo / significado"
+            ],
+            "rows": [
+              [
+                "id / type",
+                "string / modalidade da verificação."
+              ],
+              [
+                "status",
+                "verified | format_valid | inconclusive | high_risk."
+              ],
+              [
+                "title / summary",
+                "Título e resumo em português simples."
+              ],
+              [
+                "evidence",
+                "string[]: evidências encontradas."
+              ],
+              [
+                "sources",
+                "{ name; url?; checkedAt? (data da consulta, ISO 8601) }[]."
+              ],
+              [
+                "limitations / recommendations",
+                "string[]: limites e próximos passos."
+              ],
+              [
+                "analyzedAt",
+                "string de data válida; preferir ISO 8601 com fuso."
+              ],
+              [
+                "demonstrative",
+                "boolean: indica explicitamente resultado fictício."
+              ],
+              [
+                "company (opcional)",
+                "Dados cadastrais e canais oficiais retornados pela fonte."
+              ],
+              [
+                "nextSteps / alertSignals (opcionais)",
+                "string[] e { text; source { name; url?; checkedAt? } }[]: orientação, nunca veredito."
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Dados de empresa e validação",
+          "paragraphs": [
+            "O backend devolve só CNPJ, razão social, nome fantasia, situação cadastral e abertura; officialChannels não é preenchido.",
+            "Status conclusivo exige evidência e fonte com data; sem isso, o servidor e o cliente rebaixam para inconclusive. Cadastro ativo só gera verified para CNPJ numérico; alfanumérico gera inconclusivo (seção 8). Falha de serviço retorna 502."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "5. Segurança, privacidade e experiência",
+      "sections": [
+        {
+          "heading": "Regras que devem ser preservadas",
+          "bullets": [
+            "Nunca usar um mock para declarar que uma informação real é legítima ou fraudulenta. Não apresentar porcentagens arbitrárias de segurança.",
+            "Não abrir automaticamente endereços suspeitos. O cliente restringe URLs a http/https e rejeita credenciais embutidas.",
+            "Não realizar pagamentos, transferências nem validar titular de Pix sem fonte autorizada. Ler QR Code não comprova autenticidade.",
+            "Não executar documentos ativos. PDFs não são incorporados em iframe. A checagem local compara extensão, assinatura inicial e tamanho; não é um antivírus.",
+            "Sem API configurada, nenhuma entrada é enviada. Com a API: só o CNPJ vai à BrasilAPI, só o domínio .br vai ao RDAP e só o domínio vai ao DNS público. Pix, telefone e o texto da mensagem não saem do servidor. Nada é gravado e entradas não vão para logs.",
+            "Câmera depende de HTTPS ou localhost, permissão e hardware. O componente solicita acesso após ação do usuário e encerra tracks ao cancelar ou desmontar.",
+            "Não qualificar fontes: mostrar só o nome, o link oficial e a data da consulta."
+          ]
+        },
+        {
+          "heading": "Design e acessibilidade",
+          "paragraphs": [
+            "Verdes #123D32, #16856A e #E0EFE8; fundo #F5F7F6; cards brancos; texto #182521 e #52665C; bordas #DCE5DF. Formato válido (neutro): #33413B / #EEF1F0. Verificado com fonte: verde #123D32 só com evidência e fonte completa. Alto risco: #B42318 / #FEE2E2. Inconclusivo: #92400E / #FFF3D9. Tipografia Inter.",
+            "Cards: duas colunas no mobile/tablet, três no desktop; layout com min-height 100dvh. Campos com labels, foco visível, botão de pular conteúdo, estados de erro, texto além de cores e respeito a movimento reduzido. Preservar linguagem simples e áreas de toque confortáveis."
+          ]
+        },
+        {
+          "heading": "Rodapé obrigatório",
+          "paragraphs": [
+            "Regra de confiança: ausência de alerta não significa segurança. Uma assinatura válida comprova a origem da comunicação dentro do modelo adotado, não a legitimidade de qualquer investimento.",
+            "Assinatura: Confere © 2026 · Autora: Gisele."
+          ]
+        },
+        {
+          "heading": "Referência visual",
+          "paragraphs": [
+            "https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg. A consulta MCP foi bloqueada pelo limite do plano durante a criação. A interface segue o briefing textual; fidelidade exata ao Figma ainda não foi validada."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "6. Consulta de link e status format_valid",
+      "sections": [
+        {
+          "heading": "Link (server/rdap.mjs)",
+          "paragraphs": [
+            "O backend extrai o host e rejeita credenciais, IP literal, host sem ponto e esquemas diferentes de http/https (HTTP 400). Só o domínio registrável .br vai ao RDAP: destino fixo https://rdap.registro.br/domain/{dominio}, redirect error, 5 segundos, 256 KiB, Accept application/rdap+json e User-Agent fixo. Cache de 60 segundos por domínio, espaçamento mínimo de 1 segundo e 429 com fila acima de 4 segundos. A lista de categorias .br é parcial.",
+            "Resultado: domínio .br encontrado sem sinal de atenção gera format_valid, com o aviso de que o domínio está registrado, mas isso não prova que o conteúdo é legítimo. Registro com menos de 30 dias, expirado, com status EPP restritivo ou sem data, e o 404, geram inconclusive. Fora de .br, sem punycode, gera format_valid sem consultar fonte. Falha da fonte retorna 502. Dados do titular são ignorados."
+          ]
+        },
+        {
+          "heading": "Regras do status format_valid",
+          "paragraphs": [
+            "Texto fixo e obrigatório: \"O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial.\" O backend o põe no início do resumo e o front o exibe em destaque, com a lista \"Itens conferidos\".",
+            "Usado por Pix, telefone, mensagem e link quando todas as checagens locais passam; qualquer problema gera inconclusive. Nunca é substituído por verified. O cliente rebaixa para inconclusive qualquer status diferente de inconclusivo sem fonte ou evidência."
+          ]
+        }
+=======
         {"heading":"Identidade","paragraphs":["Confere é uma plataforma pública de segurança digital de autoria de Gisele. Slogan: Antes de confiar, confirme. Frase complementar: Sua segurança começa antes do clique.","Objetivo: ajudar pessoas de diferentes idades e níveis de conhecimento a avaliar informações antes de clicar, pagar ou compartilhar dados."]},
         {"heading":"Situação desta entrega","paragraphs":["Aplicação 0.2.2: botões de consulta reativados. Empresa abre em CNPJ e usa o servidor local por padrão. As demais opções validam a entrada e informam a indisponibilidade ao clicar. Todos os resultados dependem de respostas reais.","A fonte recusava com HTTP 403 a identificação padrão do Node. Com o User-Agent fixo do Confere, uma consulta real pelo backend local recebeu HTTP 200 e um resultado com fonte e evidências. O fluxo no navegador e a execução em produção ainda não foram homologados."]},
         {"heading":"O que não existe ainda","bullets":["Consulta de empresa por nome, reputação de sites ou telefones e validação autorizada de beneficiário Pix.","Análise de fraude, OCR, verificação de assinatura digital, metadados ou adulteração de documentos.","Contas, banco de dados, histórico persistente de análises, pagamentos ou publicação em produção."]},
@@ -51,16 +365,115 @@
         {"heading":"Evidências da entrega do MVP","paragraphs":["Na versão 0.2.0, a compilação e a checagem TypeScript passaram. Foram aprovados 31 testes de aplicação e 9 testes de backend com fonte simulada, incluindo a verificação do User-Agent sem uso de rede. Antes da correção, o proxy devolvia erro de serviço: a fonte respondia HTTP 403 ao cliente padrão do Node, enquanto o curl recebia HTTP 200 na mesma rede. Em uma consulta autorizada com o User-Agent fixo e o CNPJ de teste 00000000000191, a fonte respondeu HTTP 200. O backend devolveu status verified, a fonte, a data e 2 evidências.","Na entrega anterior, todas as rotas foram visitadas. Foram conferidos o fluxo demonstrativo de link e o menu mobile. O ajuste de rolagem horizontal no upload ainda precisa de reconferência visual."]},
         {"heading":"Pendências explícitas","bullets":["Comparar todas as telas com o Figma quando houver acesso.","Concluir teste de seleção, remoção e substituição de arquivos, arrastar/soltar e QR Code por imagem; a ferramenta de navegador perdeu a sessão durante essa etapa.","Testar câmera real, negativa de permissão, leitura, confirmação, cancelamento, troca de aba e encerramento do acesso ao sair.","Revisar todas as telas em cada breakpoint, teclado, foco e contraste; conferir o ajuste de overflow no upload.","Homologar a consulta de CNPJ no navegador e em produção. Se a fonte voltar a responder 403, manter o erro de serviço e não alterar a identificação para contornar o bloqueio. Pesquisar e aprovar fontes antes de habilitar novas modalidades."]},
         {"heading":"Critérios de aceite para a próxima entrega", "paragraphs":["Rodar build e testes pertinentes; percorrer os fluxos alterados; registrar resultados e limites sem inventar sucesso. Apresentar somente respostas de APIs habilitadas. Atualizar este PDF e o histórico junto da alteração.","Para hospedagem futura, usar HTTPS e fallback das rotas da SPA para index.html. Não confundir o servidor de desenvolvimento com produção. Não há URL de produção registrada nesta documentação."]}
+<<<<<<< Updated upstream
+=======
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
+>>>>>>> Stashed changes
       ]
     },
     {
-      "title":"7. Transferência para outra IA e versionamento",
-      "sections":[
-        {"heading":"Pacote de continuidade","paragraphs":["Envie o PDF atual e uma cópia do repositório com src, server, public, package.json, package-lock.json, configurações, README, VALIDACAO, AGENTS.md, docs e scripts. Exclua node_modules, .env.local, credenciais e arquivos pessoais. A pasta dist é gerada novamente por npm run build.","O briefing original fica em docs/BRIEF_ORIGINAL.txt. Ele descreve o objetivo completo, mas não prova que tudo esteja implementado ou testado. Compare sempre requisitos, código e limitações deste documento."]},
-        {"heading":"Mensagem sugerida para a nova IA","paragraphs":["Continue o projeto Confere, de Gisele, com base no código anexado e na documentação atual. Leia AGENTS.md, README.md e VALIDACAO.md. Preserve a identidade visual e não trate mocks como análises reais. Antes de alterar, confira o estado do código e explique divergências. Faça a mudança solicitada, execute verificações pertinentes e registre limitações. Em toda atualização entregue ou nova versão, gere um novo PDF completo da documentação, preserve os anteriores e atualize a cópia ATUAL."]},
-        {"heading":"Como manter a documentação", "bullets":["Atualize docs/DOCUMENTACAO.json e docs/HISTORICO.md. Incremente revision em cada entrega e ajuste date para a data local de São Paulo.","Instale as dependências documentais: python -m pip install -r scripts/requirements-docs.txt.","Na raiz do projeto, execute: python scripts/gerar_documentacao.py.","O gerador lê package.json e cria um manifesto de hashes do código, sem incluir .env ou node_modules. O manifesto identifica a base documental e não equivale a um commit ou assinatura digital.","Renderize e confira todas as páginas do PDF; extraia o texto para validar legibilidade. Se houver erro, corrija a fonte e gere novamente antes de entregar.","Preserve docs/versoes/Confirme_Documentacao_v{versao}_doc{revisao}_{data}.pdf e entregue docs/Confirme_Documentacao_ATUAL.pdf. Não sobrescreva uma revisão publicada: incremente a revisão."]},
-        {"heading":"Limite da regra entre ferramentas", "paragraphs":["A regra está no projeto e pode ser lida por agentes compatíveis. Outras IAs podem não carregar AGENTS.md automaticamente; forneça a instrução junto com o PDF. Não depende de memória exclusiva desta conversa."]}
+      "title": "7. Pix, telefone, mensagem e autenticidade",
+      "sections": [
+        {
+          "heading": "Pix e telefone (locais)",
+          "paragraphs": [
+            "server/pix.mjs: TLV EMV, tamanhos, CRC-16/CCITT-FALSE (0x1021, init 0xFFFF, até 6304), conta br.gov.bcb.pix, moeda 986, país BR, valor e formato da chave. Não confirma titular nem chave ativa.",
+            "server/telefone.mjs: E.164, DDD vigente, celular e fixo pelo formato e números não geográficos. Lista de 67 DDDs do arquivo oficial pgcn.zip da Anatel de 23/11/2026, obtido em 30/11/2026 e conferido por script. Fora do Brasil, só o tamanho E.164."
+          ]
+        },
+        {
+          "heading": "Mensagem (server/mensagem.mjs)",
+          "paragraphs": [
+            "Extrai links, códigos e chaves Pix, e-mails, CPFs (mascarados) e telefones, e aplica as checagens acima. Consulta o RDAP para no máximo 3 domínios .br. O texto não é enviado a serviços externos. É format_valid só quando há itens e todos passam."
+          ]
+        },
+        {
+          "heading": "Autenticidade (server/autenticidade.mjs)",
+          "paragraphs": [
+            "Código CNF1.<payload>.<assinatura Ed25519>, com payload {v, k, t, iat, id}. Assinatura válida gera verified só para a emissão pelo Confere; assinatura inválida gera high_risk; chave desconhecida, estrutura inválida ou data futura geram inconclusive. Sem chave pública, 503. Chaves só em variáveis de ambiente (CONFERE_SIGNING_PUBLIC_KEY, CONFERE_SIGNING_PRIVATE_KEY, CONFERE_ISSUER_TOKEN); como gerar e guardar está no VALIDACAO.md.",
+            "Emissão em POST /api/issue/autenticidade: desativada sem chave e token, exige Bearer token, recusa Origin e não passa pelo proxy do Vite. DNS via https://cloudflare-dns.com/dns-query (application/dns-json, 5 s, 64 KiB, cache pelo TTL). SPF -all, DMARC quarantine ou reject e DKIM no seletor informado geram verified só para a origem do domínio, com a ressalva de que não provam a legitimidade de uma mensagem.",
+            "Chave real gerada localmente em 30/11/2026 com node:crypto, com autorização da usuária. Chave pública (CONFERE_SIGNING_PUBLIC_KEY): 6vziM6HsUOT2GRsY-1SUwUudHsKjC0sQ6PeAbPKMobI; identificador k = efb0a91acc730ea1. A chave privada e o token ficam em um arquivo de ambiente fora do repositório, com acesso restrito ao usuário, e nunca aparecem em código, git, PDF ou mensagens."
+          ]
+        },
+        {
+          "heading": "Orientação: nextSteps e alertSignals",
+          "paragraphs": [
+            "Campos opcionais do resultado: nextSteps (até 3 textos) e alertSignals (até 4 itens { text, source { name, url, checkedAt } }). São orientação, nunca veredito, e não alteram o status. O backend os acrescenta por modalidade (pix, link, mensagem, telefone, empresa e autenticidade; documento não recebe). Os textos resumem a página Segurança no Pix do Banco Central e os fascículos Golpes: Evite Fraudes e Golpes: Não se Deixe Enganar, da Polícia Federal com o CERT.br, lidos em 30/11/2026 (server/orientacao.mjs). O isResult valida os dois campos."
+          ]
+        },
+        {
+          "heading": "Documento (fase 5, planejada)",
+          "paragraphs": [
+            "Ainda não implementada; o upload continua demonstrativo. Escopo a definir com a usuária antes de qualquer integração."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "8. Validação, riscos e próximos passos",
+      "sections": [
+        {
+          "heading": "Evidências da entrega do MVP",
+          "paragraphs": [
+            "Revisão 09: npm test 50/50, npm run test:api 79/79 (CNPJ 11, RDAP 19, Pix 11, telefone 9, mensagem 7, autenticidade 11, orientação 4, auditoria 7) e build aprovados. Correções da auditoria: o servidor rebaixa para inconclusive qualquer status conclusivo sem evidência e fonte datada; a emissão conta no limite antes do token e recusa Origin e Sec-Fetch-Site; o token é validado após trim; o cache de DNS tem limite de 500 entradas e descarta expirados. Checagens reais únicas pelo backend local: CNPJ (verified), RDAP, mensagem com link .br, DoH e código assinado com a chave real (verified).",
+            "Achado no navegador: o CNPJ alfanumérico de teste 00000000E08G12 voltava como verified, com os dados do Banco do Brasil, cujo cadastro real é numérico. Desde a revisão 04, CNPJ alfanumérico sempre resulta em inconclusivo. A correção ainda não foi reconferida no navegador.",
+            "Na entrega anterior, todas as rotas foram visitadas. Foram conferidos o fluxo demonstrativo de link e o menu mobile. O ajuste de rolagem horizontal no upload ainda precisa de reconferência visual."
+          ]
+        },
+        {
+          "heading": "Pendências explícitas",
+          "bullets": [
+            "Comparar todas as telas com o Figma quando houver acesso.",
+            "Concluir teste de seleção, remoção e substituição de arquivos, arrastar/soltar e QR Code por imagem; a ferramenta de navegador perdeu a sessão durante essa etapa.",
+            "Testar câmera real, negativa de permissão, leitura, confirmação, cancelamento, troca de aba e encerramento do acesso ao sair.",
+            "Revisar todas as telas em cada breakpoint, teclado, foco e contraste; conferir o ajuste de overflow no upload.",
+            "Homologar as integrações em produção e o modo código da autenticidade no navegador. Se uma fonte responder 403, manter o erro de serviço sem contornar. Pesquisar e aprovar fontes antes de novas modalidades, incluindo a fase 5 (documento)."
+          ]
+        },
+        {
+          "heading": "Critérios de aceite para a próxima entrega",
+          "paragraphs": [
+            "Rodar build e testes pertinentes; percorrer os fluxos alterados; registrar resultados e limites sem inventar sucesso. Manter comportamento demonstrativo enquanto não houver evidência real. Atualizar este PDF e o histórico junto da alteração.",
+            "Para hospedagem futura, usar HTTPS e fallback das rotas da SPA para index.html. Não confundir o servidor de desenvolvimento com produção. Não há URL de produção registrada nesta documentação."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "9. Transferência para outra IA e versionamento",
+      "sections": [
+        {
+          "heading": "Pacote de continuidade",
+          "paragraphs": [
+            "Envie o PDF atual e uma cópia do repositório com src, server, public, package.json, package-lock.json, configurações, README, VALIDACAO, AGENTS.md, docs e scripts. Exclua node_modules, .env.local, credenciais e arquivos pessoais. A pasta dist é gerada novamente por npm run build.",
+            "O briefing original fica em docs/BRIEF_ORIGINAL.txt. Ele descreve o objetivo completo, mas não prova que tudo esteja implementado ou testado. Compare sempre requisitos, código e limitações deste documento."
+          ]
+        },
+        {
+          "heading": "Mensagem sugerida para a nova IA",
+          "paragraphs": [
+            "Continue o projeto Confere, de Gisele, com base no código anexado e na documentação atual. Leia AGENTS.md, README.md e VALIDACAO.md. Preserve a identidade visual e não trate mocks como análises reais. Antes de alterar, confira o estado do código e explique divergências. Faça a mudança solicitada, execute verificações pertinentes e registre limitações. Em toda atualização entregue ou nova versão, gere um novo PDF completo da documentação, preserve os anteriores e atualize a cópia ATUAL."
+          ]
+        },
+        {
+          "heading": "Como manter a documentação",
+          "bullets": [
+            "Atualize docs/DOCUMENTACAO.json e docs/HISTORICO.md. Incremente revision em cada entrega e ajuste date para a data local de São Paulo.",
+            "Instale as dependências documentais: python -m pip install -r scripts/requirements-docs.txt.",
+            "Na raiz do projeto, execute: python scripts/gerar_documentacao.py.",
+            "O gerador lê package.json e cria um manifesto de hashes do código, sem incluir .env ou node_modules. O manifesto identifica a base documental e não equivale a um commit ou assinatura digital.",
+            "Renderize e confira todas as páginas do PDF; extraia o texto para validar legibilidade. Se houver erro, corrija a fonte e gere novamente antes de entregar.",
+            "Preserve docs/versoes/Confirme_Documentacao_v{versao}_doc{revisao}_{data}.pdf e entregue docs/Confirme_Documentacao_ATUAL.pdf. Não sobrescreva uma revisão publicada: incremente a revisão."
+          ]
+        },
+        {
+          "heading": "Limite da regra entre ferramentas",
+          "paragraphs": [
+            "A regra está no projeto e pode ser lida por agentes compatíveis. Outras IAs podem não carregar AGENTS.md automaticamente; forneça a instrução junto com o PDF. Não depende de memória exclusiva desta conversa."
+          ]
+        }
       ]
     }
-  ]
+  ],
+  "state": "MVP de apresentação com backend local: CNPJ, link, Pix, telefone, mensagem e autenticidade; documento planejado"
 }

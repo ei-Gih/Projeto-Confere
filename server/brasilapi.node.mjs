@@ -60,6 +60,32 @@ test("consulta novamente após expirar o cache", async () => {
   assert.equal(requests, 2);
 });
 
+test("CNPJ alfanumérico ativo na fonte fica inconclusivo com limitação explícita", async () => {
+  // Caso observado no navegador: a fonte ecoou o identificador alfanumérico
+  // com um cadastro ativo que não corresponde ao registro real.
+  const alphanumeric = "00000000E08G12";
+  const lookup = createCnpjLookup(async () =>
+    Response.json({
+      cnpj: alphanumeric,
+      razao_social: "BANCO DO BRASIL SA",
+      situacao_cadastral: 2,
+      data_inicio_atividade: "2026-07-31",
+    }),
+  );
+  const result = await lookup(alphanumeric);
+  assert.equal(result.status, "inconclusive");
+  assert.match(result.limitations[0], /não confirma CNPJ alfanumérico/);
+  assert.match(result.limitations[0], /não deve ser usado como prova/);
+});
+
+test("CNPJ numérico ativo com evidência continua verificado", async () => {
+  const lookup = createCnpjLookup(async () => Response.json(company));
+  const result = await lookup(cnpj);
+  assert.equal(result.status, "verified");
+  assert.ok(result.evidence.length && result.sources.length);
+  assert.ok(!result.limitations.some((item) => /alfanumérico/.test(item)));
+});
+
 test("cadastro sem evidência de atividade fica inconclusivo", async () => {
   const lookup = createCnpjLookup(async () => Response.json({ cnpj }));
   assert.equal((await lookup(cnpj)).status, "inconclusive");

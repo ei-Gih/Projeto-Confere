@@ -6,6 +6,7 @@ import {
   HeartHandshake,
   ShieldAlert,
   CircleHelp,
+  CircleCheck,
 } from "lucide-react";
 import { methodology } from "../data/verifications";
 export function HowItWorks() {
@@ -18,7 +19,18 @@ export function HowItWorks() {
       </header>
       <section className="flow" aria-label="Fluxo proposto de verificação">
         <p className="demo-note">
+<<<<<<< Updated upstream
           O Confere consulta dados cadastrais por CNPJ quando a API está habilitada.
+=======
+<<<<<<< HEAD
+          Fluxo previsto para a plataforma. Quando o serviço está configurado,
+          CNPJ, domínios .br, Pix, telefone, mensagem e autenticidade têm
+          verificações reais; as demais modalidades e a busca por nome de empresa
+          são demonstrativas.
+=======
+          O Confere consulta dados cadastrais por CNPJ quando a API está habilitada.
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
+>>>>>>> Stashed changes
         </p>
         {[
           {
@@ -50,7 +62,7 @@ export function HowItWorks() {
             <ArrowDown className="flow-arrow" aria-hidden="true" />
           </div>
         ))}
-        <p className="alternatives-label">Três possibilidades de resultado</p>
+        <p className="alternatives-label">Quatro possibilidades de resultado</p>
         <div className="flow-outcomes">
           {[
             {
@@ -58,6 +70,12 @@ export function HowItWorks() {
               status: "verified",
               title: "Origem verificada",
               text: "Há evidência de origem oficial. Não garante que toda ação seja segura.",
+            },
+            {
+              icon: CircleCheck,
+              status: "format_valid",
+              title: "Formato válido",
+              text: "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial.",
             },
             {
               icon: CircleHelp,

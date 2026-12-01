@@ -3,8 +3,70 @@ import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { normalizeCnpj } from "../src/utils/cnpj.ts";
 import { createCnpjLookup } from "./brasilapi.mjs";
+import {
+  authenticityFromEnv,
+  authInput,
+  ConfigurationError,
+  createAuthenticityVerifier,
+  ISSUABLE_TYPES,
+} from "./autenticidade.mjs";
+import { createMessageVerifier, messageInput } from "./mensagem.mjs";
+import { guidanceFor } from "./orientacao.mjs";
+import { enforceEvidence } from "./resultado.mjs";
+import { pixInput, verifyPix } from "./pix.mjs";
+import { createRdapLookup, linkHost, RdapBusyError } from "./rdap.mjs";
+import { phoneInput, verifyPhone } from "./telefone.mjs";
 
 const MAX_REQUEST_BYTES = 4096;
+// Cada rota aceita só seus métodos e converte o valor; o resto é rejeitado.
+// "colar" é o method que o formulário de link envia hoje.
+const ROUTES = {
+  "/api/verify/empresa": {
+    methods: ["cnpj"],
+    parse: normalizeCnpj,
+    invalid: "Informe somente um CNPJ válido.",
+    failure: "A fonte cadastral está indisponível.",
+  },
+  "/api/verify/link": {
+    methods: ["url", "colar"],
+    parse: linkHost,
+    invalid:
+      "Informe um endereço http ou https com domínio, sem usuário, senha ou IP.",
+    failure: "A fonte de registro de domínios está indisponível.",
+  },
+  "/api/verify/pix": {
+    methods: ["colar", "camera", "imagem"],
+    parse: pixInput,
+    invalid: "Informe um código Pix ou uma chave com até 1.024 caracteres.",
+    failure: "Não foi possível conferir o formato agora.",
+  },
+  "/api/verify/telefone": {
+    methods: ["+55", "+351", "+1", "+54"], // o formulário envia o país em method
+    parse: phoneInput,
+    invalid: "Informe um telefone com o código do país.",
+    failure: "Não foi possível conferir o formato agora.",
+  },
+  "/api/verify/mensagem": {
+    methods: ["colar"],
+    parse: messageInput,
+    invalid: "Cole uma mensagem com até 10.000 caracteres.",
+    failure: "Não foi possível conferir a mensagem agora.",
+    maxBytes: 48 * 1024, // 10.000 caracteres em UTF-8 + multipart
+  },
+  "/api/verify/autenticidade": {
+    methods: ["colar"],
+    parse: authInput,
+    invalid: "Informe um código do Confere, um domínio, um e-mail ou seletor._domainkey.dominio.",
+    failure: "A consulta de DNS está indisponível.",
+  },
+  "/api/issue/autenticidade": {
+    issue: true,
+    methods: ISSUABLE_TYPES, // tipo do código em method; value = "emitir"
+    parse: (value, method) => (value === "emitir" ? method : undefined),
+    invalid: "Envie value=emitir e o tipo do código em method.",
+    failure: "Não foi possível emitir o código.",
+  },
+};
 const WINDOW_MS = 60_000;
 
 function send(response, status, body, headers = {}) {
@@ -16,18 +78,42 @@ function send(response, status, body, headers = {}) {
   response.end(JSON.stringify(body));
 }
 
-export function createVerificationServer(lookupCnpj = createCnpjLookup()) {
+export function createVerificationServer(
+  lookupCnpj = createCnpjLookup(),
+  lookupDomain = createRdapLookup(),
+  { authenticity = authenticityFromEnv(), resolveTxt, ...handlers } = {},
+) {
   let windowStart = Date.now();
   let requests = 0;
+  const issuer = authenticity.issuer;
+  // handlers permite substituir verificações nos testes, por rota.
+  const lookups = {
+    "/api/verify/empresa": lookupCnpj,
+    "/api/verify/link": lookupDomain,
+    "/api/verify/pix": verifyPix,
+    "/api/verify/telefone": verifyPhone,
+    "/api/verify/mensagem": createMessageVerifier(lookupDomain),
+    "/api/verify/autenticidade": createAuthenticityVerifier({
+      publicKey: authenticity.publicKey,
+      ...(resolveTxt ? { resolveTxt } : {}),
+    }),
+    "/api/issue/autenticidade": (type) => issuer.issue(type),
+    ...handlers,
+  };
 
   return createServer(
     { requestTimeout: 10_000, headersTimeout: 5000 },
     async (request, response) => {
-      if (request.url !== "/api/verify/empresa") {
+      const route = ROUTES[request.url];
+      if (!route) {
         return send(response, 404, { error: "Verificação indisponível." });
       }
       if (request.method !== "POST") {
         return send(response, 405, { error: "Use POST." }, { allow: "POST" });
+      }
+      if (route.issue && !issuer) {
+        // Emissão desativada sem chave e token.
+        return send(response, 404, { error: "Verificação indisponível." });
       }
       if (
         request.headers.origin &&
@@ -56,6 +142,14 @@ export function createVerificationServer(lookupCnpj = createCnpjLookup()) {
           },
         );
       }
+      if (route.issue) {
+        // Conta no limite antes do token (M2). Nunca acessível pelo navegador:
+        // recusa Origin e qualquer Sec-Fetch-Site, que só navegadores enviam (B1).
+        if (request.headers.origin || request.headers["sec-fetch-site"])
+          return send(response, 403, { error: "Origem não autorizada." });
+        if (!issuer.authorized(request.headers.authorization))
+          return send(response, 401, { error: "Não autorizado." }, { "www-authenticate": "Bearer" });
+      }
 
       const contentType = request.headers["content-type"] || "";
       if (!/^multipart\/form-data\s*;/i.test(contentType)) {
@@ -70,10 +164,11 @@ export function createVerificationServer(lookupCnpj = createCnpjLookup()) {
             connection: "close",
           },
         );
-      if (Number(request.headers["content-length"]) > MAX_REQUEST_BYTES)
+      const maxBytes = route.maxBytes ?? MAX_REQUEST_BYTES;
+      if (Number(request.headers["content-length"]) > maxBytes)
         return tooLarge();
 
-      let cnpj;
+      let input;
       try {
         const chunks = [];
         let size = 0;
@@ -81,7 +176,7 @@ export function createVerificationServer(lookupCnpj = createCnpjLookup()) {
           destroyOnReturn: false,
         })) {
           size += chunk.length;
-          if (size > MAX_REQUEST_BYTES) return tooLarge();
+          if (size > maxBytes) return tooLarge();
           chunks.push(chunk);
         }
         const form = await new Response(Buffer.concat(chunks, size), {
@@ -90,23 +185,33 @@ export function createVerificationServer(lookupCnpj = createCnpjLookup()) {
         const value = form.get("value");
         if (
           [...form].length === 2 &&
-          form.get("method") === "cnpj" &&
+          route.methods.includes(form.get("method")) &&
           typeof value === "string"
         )
-          cnpj = normalizeCnpj(value);
+          input = route.parse(value, form.get("method"));
       } catch {
         return send(response, 400, { error: "Requisição inválida." });
       }
-      if (!cnpj)
-        return send(response, 400, {
-          error: "Informe somente um CNPJ válido.",
-        });
+      if (!input) return send(response, 400, { error: route.invalid });
 
       try {
-        const result = await lookupCnpj(cnpj);
-        send(response, 200, { id: randomUUID(), ...result });
-      } catch {
-        send(response, 502, { error: "A fonte cadastral está indisponível." });
+        const raw = await lookups[request.url](input);
+        // M1: status conclusivo exige evidência e fonte datada.
+        const result = route.issue ? raw : enforceEvidence(raw);
+        // Camada de orientação: acrescenta, sem alterar o status.
+        const guidance = route.issue ? {} : guidanceFor(result?.type);
+        send(response, 200, { id: randomUUID(), ...guidance, ...result });
+      } catch (error) {
+        if (error instanceof ConfigurationError)
+          return send(response, 503, { error: "Verificação de código não configurada neste servidor." });
+        if (error instanceof RdapBusyError)
+          return send(
+            response,
+            429,
+            { error: "Muitas consultas seguidas. Tente em instantes." },
+            { "retry-after": String(Math.ceil(error.retryAfterMs / 1000)) },
+          );
+        send(response, 502, { error: route.failure });
       }
     },
   );

@@ -1,4 +1,5 @@
 import { normalizeCnpj } from "../src/utils/cnpj.ts";
+import { source } from "./resultado.mjs";
 
 const SOURCE = {
   name: "BrasilAPI — CNPJ",
@@ -64,7 +65,7 @@ async function lookup(cnpj, fetchSource) {
     status: "inconclusive",
     analyzedAt: new Date().toISOString(),
     demonstrative: false,
-    sources: [SOURCE],
+    sources: [source(SOURCE.name, SOURCE.url)],
     limitations: [
       "A consulta reflete o cadastro disponibilizado pela BrasilAPI. Ela não comprova a legitimidade de ofertas, pagamentos ou comunicações.",
     ],
@@ -96,7 +97,12 @@ async function lookup(cnpj, fetchSource) {
   if (legalName) evidence.push(`Razão social na fonte: ${legalName}.`);
   if (registrationStatus)
     evidence.push(`Situação cadastral na fonte: ${registrationStatus}.`);
-  const active = Boolean(legalName && registrationStatus === "ATIVA");
+  // A fonte devolveu cadastros incoerentes para CNPJ alfanumérico; esse
+  // formato nunca gera conclusão.
+  const alphanumeric = /[A-Z]/.test(cnpj);
+  const active = Boolean(
+    !alphanumeric && legalName && registrationStatus === "ATIVA",
+  );
 
   return {
     ...result,
@@ -106,7 +112,15 @@ async function lookup(cnpj, fetchSource) {
       : "Verificação inconclusiva",
     summary: active
       ? "O CNPJ consultado consta como ativo na BrasilAPI."
-      : "Os dados cadastrais disponíveis não confirmam um cadastro ativo.",
+      : alphanumeric
+        ? "A fonte não confirma CNPJ alfanumérico. Os dados exibidos não devem ser usados como prova."
+        : "Os dados cadastrais disponíveis não confirmam um cadastro ativo.",
+    limitations: alphanumeric
+      ? [
+          "A BrasilAPI não confirma CNPJ alfanumérico: em teste, devolveu um cadastro que não corresponde ao registro real. O dado retornado não deve ser usado como prova.",
+          ...result.limitations,
+        ]
+      : result.limitations,
     evidence,
     company: {
       cnpj,

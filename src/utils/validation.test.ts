@@ -40,4 +40,23 @@ describe("Validações de entrada", () => {
     });
     expect(await validateFile(file)).not.toBe("");
   });
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+  it("não aplica exemplos a dados reais", () => {
+    for (const status of [
+      "verified",
+      "format_valid",
+      "inconclusive",
+      "high_risk",
+    ] as const) {
+      const result = demoResult("link", status);
+      expect(result.demonstrative).toBe(true);
+      expect(result.sources).toHaveLength(0);
+      expect(result.summary).toContain("não foi classificado");
+    }
+  });
+=======
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
+>>>>>>> Stashed changes
 });

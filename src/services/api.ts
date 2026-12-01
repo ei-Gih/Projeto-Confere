@@ -122,21 +122,50 @@ function isResult(value: unknown): value is VerificationResult {
       "autenticidade",
     ].includes(String(r.type)) &&
     typeof r.status === "string" &&
+<<<<<<< Updated upstream
     ["verified", "inconclusive", "high_risk"].includes(r.status) &&
     r.demonstrative === false &&
+=======
+<<<<<<< HEAD
+    ["verified", "format_valid", "inconclusive", "high_risk"].includes(
+      r.status,
+    ) &&
+    typeof r.demonstrative === "boolean" &&
+=======
+    ["verified", "inconclusive", "high_risk"].includes(r.status) &&
+    r.demonstrative === false &&
+>>>>>>> 044c760c9788e6fd242e324353ce3b642979eecd
+>>>>>>> Stashed changes
     ["evidence", "limitations", "recommendations"].every(
       (k) =>
         Array.isArray(r[k]) &&
         (r[k] as unknown[]).every((x) => typeof x === "string"),
     ) &&
     Array.isArray(r.sources) &&
-    r.sources.every(
-      (s) =>
-        s &&
-        typeof s === "object" &&
-        typeof s.name === "string" &&
-        (s.url === undefined || typeof s.url === "string"),
-    )
+    r.sources.every(isSource) &&
+    (r.nextSteps === undefined ||
+      (Array.isArray(r.nextSteps) &&
+        r.nextSteps.every((x) => typeof x === "string"))) &&
+    (r.alertSignals === undefined ||
+      (Array.isArray(r.alertSignals) &&
+        r.alertSignals.every(
+          (a) =>
+            a &&
+            typeof a === "object" &&
+            typeof a.text === "string" &&
+            isSource(a.source),
+        )))
+  );
+}
+function isSource(s: unknown) {
+  if (!s || typeof s !== "object") return false;
+  const source = s as Record<string, unknown>;
+  return (
+    typeof source.name === "string" &&
+    (source.url === undefined || typeof source.url === "string") &&
+    (source.checkedAt === undefined ||
+      (typeof source.checkedAt === "string" &&
+        !Number.isNaN(Date.parse(source.checkedAt))))
   );
 }
 export const verifyLink = (input: VerificationInput, signal?: AbortSignal) =>

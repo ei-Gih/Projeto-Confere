@@ -670,7 +670,7 @@ select {
 .loading-panel {
   text-align: center;
   padding: 25px 0 40px;
-  color: var(--accent);
+  color: #33413b;
 }
 .loading-panel h2 {
   margin-top: 20px;
@@ -692,7 +692,7 @@ select {
   display: block;
   width: 40%;
   height: 100%;
-  background: var(--accent);
+  background: #52665c;
   animation: progress 1.3s infinite;
 }
 .result-page {
@@ -738,9 +738,47 @@ select {
   background: #e0efe8;
   color: #123d32;
 }
+.format_valid,
+.neutral {
+  background: #eef1f0;
+  color: #33413b;
+}
 .inconclusive {
   background: #fff3d9;
   color: #92400e;
+}
+.format-notice {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-left: 4px solid #52665c;
+  background: #eef1f0;
+  color: #22302a;
+  font-weight: 600;
+}
+.layer-verified,
+.layer-format,
+.layer-signs {
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.layer-verified {
+  background: #f1f6f3;
+  border-left: 4px solid #123d32;
+}
+.layer-format {
+  background: #f7f8f7;
+  border-left: 4px solid #52665c;
+}
+.layer-signs {
+  border: 1px solid var(--border);
+}
+.signs-note {
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.source-date {
+  color: #52665c;
+  font-size: 0.9rem;
 }
 .high_risk {
   background: #fee2e2;
@@ -1150,7 +1188,7 @@ input.sr-only {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .flow-outcomes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .result-body {
     padding: 32px;

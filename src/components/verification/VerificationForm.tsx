@@ -349,7 +349,17 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                 </p>
               ) : (
                 <p className="demo-note">
-                  O CNPJ será enviado à BrasilAPI para consulta cadastral.
+                  {type === "link"
+                    ? "Somente o domínio será enviado ao RDAP do Registro.br, que cobre apenas domínios .br. O resultado mostra dados de registro, não reputação."
+                    : type === "pix"
+                      ? "O servidor do Confere confere só o formato do código Pix, sem consultar bancos. Não confirma o recebedor."
+                      : type === "telefone"
+                        ? "O servidor do Confere confere só o formato e o DDD, pela lista pública da Anatel, sem consultar operadoras."
+                        : type === "mensagem"
+                          ? "O texto é analisado no servidor do Confere e não é repassado a outros serviços. Só domínios .br encontrados são consultados no Registro.br."
+                          : type === "autenticidade"
+                            ? "Códigos do Confere são conferidos pela assinatura digital no servidor. Para domínio ou e-mail, só o domínio é consultado no DNS público (Cloudflare)."
+                            : "O CNPJ será enviado à BrasilAPI para consulta cadastral."}
                 </p>
               )}
             </form>
