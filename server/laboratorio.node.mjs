@@ -36,7 +36,11 @@ test("desligado: o identificador fictício não gera high_risk", async (context)
   assert.equal(pix.status, "format_valid"); // e-mail com formato de chave Pix
   const mensagem = await (await post("mensagem", `Pague para ${LAB_IDENTIFIER}`, "colar")).json();
   assert.notEqual(mensagem.status, "high_risk");
-  assert.equal((await post("link", `https://${LAB_IDENTIFIER}`, "url")).status, 400); // credenciais na URL
+  // Desligado, o link é tratado como qualquer URL com usuário: sinal real de credenciais, não exemplo fictício.
+  const link = await (await post("link", `https://${LAB_IDENTIFIER}`, "url")).json();
+  assert.equal(link.demonstrative, false);
+  assert.doesNotMatch(link.title, /fictício/i);
+  assert.match(link.evidence.join("\n"), /usuário ou senha/);
 });
 
 test("ligado: Pix, mensagem e link com o identificador geram exemplo fictício sem fonte", async (context) => {

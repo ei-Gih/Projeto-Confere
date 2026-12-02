@@ -91,7 +91,7 @@
       "modalidade": "link",
       "metodo": "url",
       "rota": "/api/verify/link",
-      "entrada": "https://dominio-inexistente-confere-lab.com.br",
+      "entrada": "https://confere-lab-inexistente.com.br",
       "statusEsperado": "inconclusive",
       "trechoEsperado": "não localizado",
       "precisaRede": true,
@@ -116,11 +116,11 @@
       "metodo": "url",
       "rota": "/api/verify/link",
       "entrada": "https://usuario:senhateste@www.registro.br",
-      "statusEsperado": "http:400",
-      "trechoEsperado": "sem usuário, senha ou IP",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "usuário ou senha",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (credenciais falsas)",
-      "observacao": "Link com usuário e senha é recusado. Nunca use credenciais reais em testes."
+      "observacao": "Desde a conferência de links (lista local), usuário e senha na URL são sinal de risco: alto risco, sem consultar fonte. Nunca use credenciais reais em testes."
     },
     {
       "id": "L05",
@@ -140,18 +140,44 @@
       "metodo": "url",
       "rota": "/api/verify/link",
       "entrada": "http://192.168.0.1/x",
-      "statusEsperado": "http:400",
-      "trechoEsperado": "sem usuário, senha ou IP",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "número IP",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (IP literal)",
-      "observacao": "Endereço com IP em vez de domínio é recusado."
+      "observacao": "Endereço com IP em vez de domínio é sinal de risco: alto risco, sem consultar fonte."
+    },
+    {
+      "id": "L07",
+      "modalidade": "link",
+      "metodo": "url",
+      "rota": "/api/verify/link",
+      "entrada": "https://www.mercadolivre.com.br/ofertas",
+      "statusEsperado": "verified",
+      "trechoEsperado": "Subdomínio de mercadolivre.com.br",
+      "precisaRede": false,
+      "rotulo": "PÚBLICO REAL (domínio da lista local de exemplo)",
+      "observacao": "Domínio da lista local de exemplo do Confere. Confirma o domínio, não a oferta. Sem consulta externa."
+    },
+    {
+      "id": "L08",
+      "modalidade": "link",
+      "metodo": "url",
+      "rota": "/api/verify/link",
+      "entrada": "https://mercado-livre-ofertas.example",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "Parecido com mercadolivre.com.br",
+      "precisaRede": false,
+      "rotulo": "FICTÍCIO (imitação de marca em domínio reservado)",
+      "observacao": "Domínio .example reservado que imita a marca: alto risco por semelhança com a lista local."
     },
     {
       "id": "P01",
       "modalidade": "pix",
       "metodo": "colar",
       "rota": "/api/verify/pix",
-      "entrada": { "arquivo": "dados/pix_emv_valido.txt" },
+      "entrada": {
+        "arquivo": "dados/pix_emv_valido.txt"
+      },
       "statusEsperado": "format_valid",
       "trechoEsperado": "Formato de código Pix válido",
       "precisaRede": false,
@@ -163,7 +189,9 @@
       "modalidade": "pix",
       "metodo": "colar",
       "rota": "/api/verify/pix",
-      "entrada": { "arquivo": "dados/pix_emv_crc_errado.txt" },
+      "entrada": {
+        "arquivo": "dados/pix_emv_crc_errado.txt"
+      },
       "statusEsperado": "inconclusive",
       "trechoEsperado": "O CRC não confere",
       "precisaRede": false,
@@ -264,7 +292,8 @@
       "trechoEsperado": "não consta como vigente",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (DDD inexistente)",
-      "observacao": "DDD 00 não consta na lista de DDDs vigentes."
+      "observacao": "DDD 00 não consta na lista de DDDs vigentes. Com CONFERE_LAB=1, DDD 00 é resolvido pela base fictícia; este caso vale só com o modo desligado.",
+      "modoLab": "desligado"
     },
     {
       "id": "T03",
@@ -296,11 +325,11 @@
       "metodo": "colar",
       "rota": "/api/verify/mensagem",
       "entrada": "Pague seu boleto em https://www.registro.br agora",
-      "statusEsperado": "format_valid",
-      "trechoEsperado": "Formato dos itens da mensagem correto",
-      "precisaRede": true,
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "Pedido de pagamento por boleto",
+      "precisaRede": false,
       "rotulo": "PÚBLICO REAL (link .br)",
-      "observacao": "Um item .br consultado no RDAP. A mensagem em si não é avaliada."
+      "observacao": "Pedido de pagamento por boleto no texto é sinal comum de golpe: alto risco, sem afirmar golpe. O link .br não precisa de rede para o sinal."
     },
     {
       "id": "M02",
@@ -308,11 +337,11 @@
       "metodo": "colar",
       "rota": "/api/verify/mensagem",
       "entrada": "Pague com este código: 00020126390014br.gov.bcb.pix0117teste@exemplo.com520400005303986540510.005802BR5912FICTICIO LAB6009SAO PAULO63044D00",
-      "statusEsperado": "format_valid",
-      "trechoEsperado": "Formato dos itens da mensagem correto",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "Pedido de pagamento por Pix",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (Pix com CRC correto)",
-      "observacao": "Código Pix dentro do texto, com CRC correto."
+      "observacao": "Pedido de pagamento com código Pix no texto é sinal comum de golpe (o CRC continua conferido nas evidências)."
     },
     {
       "id": "M03",
@@ -355,7 +384,7 @@
       "modalidade": "mensagem",
       "metodo": "colar",
       "rota": "/api/verify/mensagem",
-      "entrada": "Veja https://exemplo.com e https://dominio-inexistente-confere-lab.com.br",
+      "entrada": "Veja https://exemplo.com e https://confere-lab-inexistente.com.br",
       "statusEsperado": "inconclusive",
       "trechoEsperado": "não localizado",
       "precisaRede": true,
@@ -368,18 +397,21 @@
       "metodo": "colar",
       "rota": "/api/verify/mensagem",
       "entrada": "Entre em https://usuario:senhateste@www.registro.br",
-      "statusEsperado": "inconclusive",
-      "trechoEsperado": "usuário, senha ou IP",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "Link com sinais de imitação ou risco",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (credenciais falsas)",
-      "observacao": "Link com credenciais dentro de mensagem: não é conferido."
+      "observacao": "Link com usuário e senha dentro da mensagem é sinal de risco."
     },
     {
       "id": "A01",
       "modalidade": "autenticidade",
       "metodo": "colar",
       "rota": "/api/verify/autenticidade",
-      "entrada": { "gerar": "autenticidade", "variante": "emitido" },
+      "entrada": {
+        "gerar": "autenticidade",
+        "variante": "emitido"
+      },
       "statusEsperado": "verified",
       "trechoEsperado": "Código emitido pelo Confere",
       "precisaRede": false,
@@ -392,7 +424,10 @@
       "modalidade": "autenticidade",
       "metodo": "colar",
       "rota": "/api/verify/autenticidade",
-      "entrada": { "gerar": "autenticidade", "variante": "adulterado" },
+      "entrada": {
+        "gerar": "autenticidade",
+        "variante": "adulterado"
+      },
       "statusEsperado": "high_risk",
       "trechoEsperado": "Assinatura inválida",
       "precisaRede": false,
@@ -528,6 +563,167 @@
       "precisaRede": false,
       "rotulo": "FICTÍCIO",
       "observacao": "Aceito pelo navegador, mas o resultado é só demonstrativo."
+    },
+    {
+      "id": "F01",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-11",
+      "statusEsperado": "verified",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (base fictícia: ativa)",
+      "observacao": "Base laboratorio/dados/empresas_ficticias.json. Status esperado PROVISÓRIO, derivado da descrição; a API decide."
+    },
+    {
+      "id": "F02",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-12",
+      "statusEsperado": "irregular_source",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (base fictícia: suspensa)",
+      "observacao": "PROVISÓRIO."
+    },
+    {
+      "id": "F03",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-13",
+      "statusEsperado": "irregular_source",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (base fictícia: inapta)",
+      "observacao": "PROVISÓRIO."
+    },
+    {
+      "id": "F04",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-14",
+      "statusEsperado": "irregular_source",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (base fictícia: baixada)",
+      "observacao": "PROVISÓRIO."
+    },
+    {
+      "id": "F05",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-15",
+      "statusEsperado": "irregular_source",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (base fictícia: nula)",
+      "observacao": ": situação nula não tem status definido na descrição. Corrigido: a situação nula cai em irregular_source (situação diferente de ativa), conforme laboratorio.mjs."
+    },
+    {
+      "id": "F06",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-16",
+      "nome": "Loja Oficial Super Ofertas Fictícia",
+      "statusEsperado": "inconclusive",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (nome divergente)",
+      "observacao": "Nome informado diferente da razão social. PROVISÓRIO."
+    },
+    {
+      "id": "F07",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-17",
+      "nome": "Banco Digital Serra Fictício",
+      "statusEsperado": "inconclusive",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (nome divergente)",
+      "observacao": "PROVISÓRIO."
+    },
+    {
+      "id": "F08",
+      "modalidade": "empresa",
+      "metodo": "cnpj",
+      "rota": "/api/verify/empresa",
+      "entrada": "XX.XXX.XXX/0001-16",
+      "nome": "BRISA ELETRONICOS FICTICIOS LTDA",
+      "statusEsperado": "verified",
+      "trechoEsperado": "coincide com a razão social",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (nome que confere)",
+      "observacao": "Nome informado igual à razão social fictícia. Observado na API em 01/12 (verified)."
+    },
+    {
+      "id": "X05",
+      "modalidade": "pix",
+      "metodo": "colar",
+      "rota": "/api/verify/pix",
+      "entrada": "pix@padaria-aurora.invalid",
+      "empresa": "Padaria Aurora Fictícia",
+      "statusEsperado": "verified",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (cadastro Pix fictício)",
+      "observacao": "Chave do cadastro fictício, recebedor confere. PROVISÓRIO."
+    },
+    {
+      "id": "X06",
+      "modalidade": "pix",
+      "metodo": "colar",
+      "rota": "/api/verify/pix",
+      "entrada": "pix@padaria-aurora.invalid",
+      "empresa": "Oficina Horizonte Fictícia",
+      "statusEsperado": "inconclusive",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (recebedor divergente)",
+      "observacao": "Chave de uma empresa, recebedor declarado de outra.. Corrigido: outra empresa no Pix dá inconclusive ('chave de outra empresa'), conforme laboratorio.mjs."
+    },
+    {
+      "id": "T05",
+      "modalidade": "telefone",
+      "metodo": "+55",
+      "rota": "/api/verify/telefone",
+      "entrada": "00900000001",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (número suspeito)",
+      "observacao": "Base fictícia: suspeito. PROVISÓRIO."
+    },
+    {
+      "id": "T06",
+      "modalidade": "telefone",
+      "metodo": "+55",
+      "rota": "/api/verify/telefone",
+      "entrada": "00900000010",
+      "statusEsperado": "format_valid",
+      "trechoEsperado": "",
+      "precisaRede": false,
+      "modoLab": "ligado",
+      "rotulo": "EXEMPLO FICTÍCIO (número válido na base)",
+      "observacao": "Base fictícia: válido.. Corrigido: número válido na base dá format_valid com o selo 'Formato válido' (observado no navegador)."
     }
   ]
 }

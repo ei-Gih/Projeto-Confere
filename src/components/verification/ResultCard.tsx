@@ -56,8 +56,13 @@ export function ResultCard({ result }: { result: VerificationResult }) {
   // Verde só com evidência e fonte completa; caso contrário, cor neutra.
   const verifiedSources = completeSources(result);
   const isVerified = result.status === "verified";
+  // Fonte real verde; simulado do laboratório só verde com a fonte "Exemplo fictício" do painel.
+  const simulatedOk =
+    !result.demonstrative ||
+    verifiedSources.every((s) => s.name.startsWith("Exemplo fictício"));
   const isVerifiedWithSource =
     isVerified &&
+    simulatedOk &&
     result.evidence.some((e) => e.trim()) &&
     verifiedSources.length > 0;
   const isFormatValid = result.status === "format_valid";
@@ -149,7 +154,7 @@ export function ResultCard({ result }: { result: VerificationResult }) {
           </ul>
         </section>
 
-        {!isVerified && (
+        {!isVerifiedWithSource && (
           <section>
             <h2>Fontes consultadas</h2>
             {result.sources.length ? (

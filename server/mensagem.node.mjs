@@ -25,38 +25,64 @@ test("extrai links, código Pix, e-mail, CPF e telefones sem confundir o BR Code
   assert.deepEqual(items.evps, []); // a chave do BR Code fica dentro do código
 });
 
-test("aplica as checagens e consulta só domínios .br, sem enviar o texto", async () => {
+test("mensagem com sinais vira high_risk, com a lista de sinais e as checagens dos itens", async () => {
   const consulted = [];
   const verify = createMessageVerifier(async (host) => {
     consulted.push(host);
-    return {
-      status: "inconclusive",
-      sources: [{ name: "Registro.br — RDAP", url: "https://rdap.registro.br/", checkedAt: new Date().toISOString() }],
-      evidence: ["Domínio consultado: correios-taxa.com.br.", "Registrado em 2026-11-20, segundo o RDAP."],
-      summary: "x",
-    };
+    return { status: "format_valid", sources: [], evidence: [], summary: "x" };
   });
   const result = await verify(MESSAGE);
-  assert.deepEqual(consulted, ["www.correios-taxa.com.br"]);
+  // correios-taxa.com.br imita correios.com.br e não vai ao RDAP; o IP também é sinal.
+  assert.deepEqual(consulted, []);
   assert.equal(result.type, "mensagem");
-  // URL com IP e domínio .br sem format_valid impedem format_valid.
-  assert.equal(result.status, "inconclusive");
+  assert.equal(result.status, "high_risk");
   assert.equal(result.demonstrative, false);
+  assert.match(result.summary, /não provam que a mensagem é golpe/);
   const text = result.evidence.join("\n");
+  assert.match(text, /Sinal: Pedido de pagamento por Pix/);
+  assert.match(text, /Sinal: Link com sinais de imitação ou risco \(trecho: "www\.correios-taxa\.com\.br"\)/);
+  assert.match(text, /parecido com correios\.com\.br \(Correios\)/);
+  assert.match(text, /número IP/);
   assert.match(text, /BR Code\) com estrutura e CRC válidos/);
-  assert.match(text, /Registrado em 2026-11-20/);
   assert.match(text, /site-falso\.com: formato válido; domínio fora de \.br/);
-  assert.match(text, /usuário, senha ou IP/);
   assert.match(text, /DDD 11 vigente/);
   assert.match(text, /0800 \(chamada gratuita\)/);
-  assert.match(text, /domínio exemplo\.com\.br/);
   assert.match(text, /\*\*\*\.\*\*\*\.\*\*\*-25 com dígitos verificadores válidos/);
   assert.doesNotMatch(text, /529\.982/); // CPF mascarado
-  assert.equal(result.sources.length, 4);
   assert.ok(result.sources.every((item) => !Number.isNaN(Date.parse(item.checkedAt))));
-  assert.match(result.limitations[1], /não foi enviado a serviços externos/);
+  assert.match(result.sources[0].name, /cartilhas/);
+  assert.ok(result.limitations.some((item) => /não foi gravado nem enviado/.test(item)));
+  assert.ok(result.recommendations.length >= 2);
 });
 
+test("cada sinal de texto é reconhecido isoladamente", async () => {
+  const verify = createMessageVerifier(async () => ({ status: "format_valid", sources: [], evidence: [] }));
+  const cases = {
+    "Responda URGENTE, ainda hoje.": /Urgência/,
+    "Informe a senha do aplicativo para confirmar.": /senha ou código/,
+    "Me passe o código de verificação que chegou.": /senha ou código/,
+    "Pague R$ 19,90 para liberar sua conta.": /Pagamento para liberar/,
+    "Seu CPF será bloqueado amanhã.": /Ameaça de bloqueio/,
+    "Veja: https://bit.ly/abc123": /Link encurtado/,
+    "Segue o boleto, pague até sexta.": /Pedido de pagamento por boleto/,
+  };
+  for (const [message, label] of Object.entries(cases)) {
+    const result = await verify(message);
+    assert.equal(result.status, "high_risk", message);
+    assert.match(result.evidence.join("\n"), label, message);
+    assert.doesNotMatch(result.summary, /(?<!provam que a mensagem )é golpe\b|fraude/);
+  }
+});
+
+test("marcador explícito de IA é informado; estilo de texto não é usado", async () => {
+  const verify = createMessageVerifier(async () => ({}));
+  const marked = await verify("X-AI-Generated: true\nOlá, tudo bem? Te ligo amanhã.");
+  assert.match(marked.evidence.join("\n"), /marcador explícito de conteúdo gerado por IA/);
+  assert.equal(marked.status, "inconclusive"); // marcador sozinho não é sinal de golpe
+  const styled = await verify("Prezado cliente, conforme solicitado, segue a informação.");
+  assert.doesNotMatch(styled.evidence.join("\n"), /IA/);
+  assert.ok(styled.limitations.some((item) => /não deduz uso de inteligência artificial/.test(item)));
+});
 test("falha do RDAP não derruba a análise e limita a 3 domínios", async () => {
   let calls = 0;
   const verify = createMessageVerifier(async () => {
@@ -78,8 +104,9 @@ test("mensagem com todos os itens corretos fica format_valid com o texto fixo", 
     evidence: ["Endereço http/https com domínio, sem usuário, senha ou IP.", "Domínio consultado: loja.com.br.", "Registrado em 2010-01-01, segundo o RDAP."],
     summary: "x",
   }));
-  const result = await verify(`Pague em https://loja.com.br ou ligue (11) 98765-4321. Pix: ${SAMPLE_PIX}`);
+  const result = await verify(`Loja https://loja.com.br, telefone (11) 98765-4321, código: ${SAMPLE_PIX}`);
   assert.equal(result.status, "format_valid");
+  assert.match(result.evidence[0], /Nenhum sinal de golpe/);
   assert.ok(result.summary.startsWith("O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial."));
   assert.match(result.evidence.join("\n"), /Registrado em 2010-01-01/);
   assert.doesNotMatch(result.summary + result.evidence.join(" "), /confiáve/i);

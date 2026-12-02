@@ -18,3 +18,7 @@ export function usesRealVerification(type: string, method?: string) {
       type === "autenticidade")
   );
 }
+
+/** Laboratório: só em desenvolvimento, com VITE_CONFERE_LAB=1 (nunca em build de produção). */
+export const LAB_MODE =
+  import.meta.env.VITE_CONFERE_LAB === "1" && !import.meta.env.PROD;

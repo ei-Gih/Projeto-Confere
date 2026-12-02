@@ -31,11 +31,12 @@ const MOTIVO_SEM_CHAVE =
   "servidor sem chave configurada (veja LEIA-ME.md, seção Autenticidade)";
 
 // A API limita 30 consultas por minuto: espera o retry-after e tenta de novo.
-async function enviar(rota, method, value, headers = {}) {
+async function enviar(rota, method, value, headers = {}, extras = {}) {
   for (let tentativa = 0; tentativa < 4; tentativa++) {
     const form = new FormData();
     form.append("value", value);
     form.append("method", method);
+    for (const [campo, valor] of Object.entries(extras)) form.append(campo, valor);
     let res;
     try {
       res = await fetch(API + rota, { method: "POST", body: form, redirect: "error", headers });
@@ -136,7 +137,10 @@ for (const caso of casos) {
   let resp;
   try {
     const entrada = await resolverEntrada(caso);
-    resp = await enviar(caso.rota, caso.metodo, entrada);
+    const extras = {};
+    if (caso.nome) extras.nome = caso.nome;
+    if (caso.empresa) extras.empresa = caso.empresa;
+    resp = await enviar(caso.rota, caso.metodo, entrada, {}, extras);
   } catch (erro) {
     if (erro instanceof Pulado) {
       linhas.push({ ...base, situacao: "PULADO", motivo: erro.message });

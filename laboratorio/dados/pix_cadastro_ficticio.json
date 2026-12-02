@@ -1,0 +1,9 @@
+{
+  "versao": 1,
+  "aviso": "Cadastro FICTÍCIO de chaves Pix, só para o laboratório (CONFERE_LAB=1). Empresas, CNPJs e chaves não existem. CNPJs marcados com XX não são válidos.",
+  "empresas": [
+    { "nome": "Padaria Aurora Fictícia", "cnpj": "XX.XXX.XXX/0001-01", "chave": "pix@padaria-aurora.invalid", "cadastradoEm": "2026-01-15" },
+    { "nome": "Oficina Horizonte Fictícia", "cnpj": "XX.XXX.XXX/0001-02", "chave": "pagamentos@oficina-horizonte.invalid", "cadastradoEm": "2026-03-02" },
+    { "nome": "Livraria Estrela Fictícia", "cnpj": "XX.XXX.XXX/0001-03", "chave": "financeiro@livraria-estrela.invalid", "cadastradoEm": "2026-05-20" }
+  ]
+}

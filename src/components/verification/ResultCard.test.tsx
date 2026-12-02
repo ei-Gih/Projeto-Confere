@@ -237,3 +237,27 @@ describe("ResultCard — caso de laboratório", () => {
     expect(html).not.toContain('class="result-heading verified"');
   });
 });
+
+describe("ResultCard — simulado do laboratório com base fictícia", () => {
+  const base2 = {
+    type: "empresa" as const,
+    title: "Exemplo fictício — cadastro",
+    summary: "Resultado simulado.",
+    evidence: ["Exemplo fictício: cadastro conferido."],
+    limitations: ["Dado fictício."],
+    recommendations: ["Confira por canal oficial."],
+    analyzedAt: "2026-12-02T12:00:00.000Z",
+    demonstrative: true,
+  };
+  it("verified com a base fictícia não mostra o selo verde, mostra a fonte e o aviso", () => {
+    const html = render({
+      ...base2,
+      status: "verified",
+      sources: [{ name: "Base FICTÍCIA do laboratório (teste) — não é fonte real", checkedAt: "2026-12-02T12:00:00.000Z" }],
+    });
+    expect(html).not.toContain("Verificado com fonte");
+    expect(html).toContain('class="result-heading neutral"');
+    expect(html).toContain("Base FICTÍCIA do laboratório");
+    expect(html).toContain("Demonstração — exemplo fictício");
+  });
+});

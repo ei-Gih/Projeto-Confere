@@ -1,0 +1,13 @@
+{
+  "versao": 1,
+  "atualizadoEm": "2026-12-01",
+  "aviso": "Lista de EXEMPLO mantida manualmente pelo Confere para o MVP. Não é a lista oficial das empresas e pode estar incompleta.",
+  "empresas": [
+    { "nome": "Mercado Livre", "dominios": ["mercadolivre.com.br", "mercadolibre.com", "mercadopago.com.br"] },
+    { "nome": "Correios", "dominios": ["correios.com.br"] },
+    { "nome": "Banco do Brasil", "dominios": ["bb.com.br"] },
+    { "nome": "Caixa Econômica Federal", "dominios": ["caixa.gov.br"] },
+    { "nome": "Nubank", "dominios": ["nubank.com.br"] },
+    { "nome": "Governo Federal (gov.br)", "dominios": ["gov.br"] }
+  ]
+}

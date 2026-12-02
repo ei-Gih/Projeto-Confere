@@ -437,3 +437,77 @@ describe("verify — caso de laboratório high_risk", () => {
     vi.useRealTimers();
   });
 });
+
+describe("verify — simulados do laboratório (demonstrative true com marca)", () => {
+  const sim = (status: string, over: Record<string, unknown> = {}) => ({
+    id: "lab-sim",
+    type: "empresa",
+    status,
+    title: "Exemplo fictício — cadastro",
+    summary: "Resultado simulado.",
+    evidence: ["Exemplo fictício: cadastro conferido."],
+    sources: [
+      { name: "Base FICTÍCIA do laboratório (teste) — não é fonte real", checkedAt: "2026-12-02T12:00:00.000Z" },
+    ],
+    limitations: ["Dado fictício."],
+    recommendations: ["Confira por canal oficial."],
+    analyzedAt: "2026-12-02T12:00:00.000Z",
+    demonstrative: true,
+    ...over,
+  });
+  for (const status of ["verified", "irregular_source", "inconclusive", "format_valid"]) {
+    it(`aceita o simulado ${status} com a base fictícia, sem rebaixar`, async () => {
+      vi.useFakeTimers();
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(sim(status))));
+      const { verify } = await loadApi(BASE);
+      const result = await verify("empresa", { value: "XX.XXX.XXX/0001-11", method: "cnpj" });
+      expect(result.status).toBe(status);
+      expect(result.demonstrative).toBe(true);
+      vi.useRealTimers();
+    });
+  }
+  it("sem a marca, um verified demonstrativo é rejeitado (regra atual de fonte real)", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse(sim("verified", { title: "Cadastro", sources: [{ name: "Fonte qualquer" }] })),
+      ),
+    );
+    const { verify } = await loadApi(BASE);
+    await expect(verify("empresa", { value: "x", method: "cnpj" })).rejects.toThrow("resposta inválida");
+    vi.useRealTimers();
+  });
+});
+
+describe("verify — campos opcionais enviados", () => {
+  it("envia nome (CNPJ) e empresa (Pix) quando preenchidos, sem espaços extras", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => jsonResponse(validResult));
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    const p = verify("empresa", {
+      value: "11222333000181",
+      method: "cnpj",
+      extra: { nome: "  Padaria Exemplo  " },
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    await p;
+    const body = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as FormData;
+    expect(body.get("nome")).toBe("Padaria Exemplo");
+    expect(body.get("method")).toBe("cnpj");
+    vi.useRealTimers();
+  });
+  it("não envia campo opcional vazio", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => jsonResponse({ ...validResult, type: "pix", status: "format_valid" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { verify } = await loadApi(BASE);
+    const p = verify("pix", { value: "x", method: "colar", extra: { empresa: "   " } });
+    await vi.advanceTimersByTimeAsync(10);
+    await p.catch(() => undefined);
+    const body = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as FormData;
+    expect(body.has("empresa")).toBe(false);
+    vi.useRealTimers();
+  });
+});

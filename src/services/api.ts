@@ -35,6 +35,9 @@ export async function verify(
     const form = new FormData();
     form.append("value", input.value);
     form.append("method", input.method || "");
+    for (const [key, extra] of Object.entries(input.extra ?? {})) {
+      if (extra.trim()) form.append(key, extra.trim());
+    }
     const response = await fetch(`${API_BASE_URL}/verify/${type}`, {
       method: "POST",
       body: form,
@@ -57,6 +60,7 @@ export async function verify(
     if (
       result.status !== "inconclusive" &&
       !(result.demonstrative === true && result.status === "high_risk") &&
+      !isLabSimulated(result) &&
       (!result.evidence.some((item) => item.trim()) ||
         !result.sources.some((source) => source.name.trim()))
     ) {
@@ -143,7 +147,9 @@ function isResult(value: unknown): value is VerificationResult {
     ].includes(
       r.status,
     ) &&
-    (r.demonstrative === false || (r.demonstrative === true && r.status === "high_risk")) &&
+    (r.demonstrative === false ||
+      (r.demonstrative === true &&
+        (r.status === "high_risk" || isLabSimulated(r)))) &&
     ["evidence", "limitations", "recommendations"].every(
       (k) =>
         Array.isArray(r[k]) &&
@@ -229,4 +235,24 @@ export function demoResult(
     analyzedAt: new Date().toISOString(),
     demonstrative: true,
   };
+}
+
+/** Marca do laboratório: fonte "Base FICTÍCIA do laboratório" ou título "Exemplo fictício". */
+export const LAB_SOURCE_PREFIX = "Base FICTÍCIA do laboratório";
+export function isLabSimulated(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Record<string, unknown>;
+  if (r.demonstrative !== true) return false;
+  const title = typeof r.title === "string" ? r.title : "";
+  const sources = Array.isArray(r.sources) ? r.sources : [];
+  return (
+    title.startsWith("Exemplo fictício") ||
+    sources.some(
+      (s) =>
+        s &&
+        typeof s === "object" &&
+        typeof (s as { name?: unknown }).name === "string" &&
+        (s as { name: string }).name.startsWith(LAB_SOURCE_PREFIX),
+    )
+  );
 }

@@ -18,7 +18,9 @@ const MAX_LAB_BODY = 1024;
 import { guidanceFor } from "./orientacao.mjs";
 import { enforceEvidence } from "./resultado.mjs";
 import { pixInput, verifyPix } from "./pix.mjs";
-import { createRdapLookup, linkHost, RdapBusyError } from "./rdap.mjs";
+import { applyNameComparison, companyNameInput } from "./empresa-nome.mjs";
+import { createLinkVerifier, linkInput } from "./links.mjs";
+import { createRdapLookup, RdapBusyError } from "./rdap.mjs";
 import { phoneInput, verifyPhone } from "./telefone.mjs";
 
 const MAX_REQUEST_BYTES = 4096;
@@ -27,19 +29,24 @@ const MAX_REQUEST_BYTES = 4096;
 const ROUTES = {
   "/api/verify/empresa": {
     methods: ["cnpj"],
-    parse: normalizeCnpj,
+    optional: ["nome"], // nome informado pelo usuário, para comparar com o cadastro
+    parse: (value, _method, extras) => {
+      const cnpj = normalizeCnpj(value);
+      const nome = companyNameInput(extras.nome);
+      return cnpj && nome !== null ? { cnpj, nome } : undefined;
+    },
     invalid: "Informe somente um CNPJ válido.",
     failure: "A fonte cadastral está indisponível.",
   },
   "/api/verify/link": {
     methods: ["url", "colar"],
-    parse: linkHost,
-    invalid:
-      "Informe um endereço http ou https com domínio, sem usuário, senha ou IP.",
+    parse: linkInput,
+    invalid: "Informe um endereço http ou https com domínio.",
     failure: "A fonte de registro de domínios está indisponível.",
   },
   "/api/verify/pix": {
     methods: ["colar", "camera", "imagem"],
+    optional: ["empresa"], // usado só pela base fictícia do laboratório
     parse: pixInput,
     invalid: "Informe um código Pix ou uma chave com até 1.024 caracteres.",
     failure: "Não foi possível conferir o formato agora.",
@@ -97,8 +104,8 @@ export function createVerificationServer(
   const issuer = authenticity.issuer;
   // handlers permite substituir verificações nos testes, por rota.
   const lookups = {
-    "/api/verify/empresa": lookupCnpj,
-    "/api/verify/link": lookupDomain,
+    "/api/verify/empresa": async ({ cnpj, nome }) => applyNameComparison(await lookupCnpj(cnpj), nome),
+    "/api/verify/link": createLinkVerifier(lookupDomain),
     "/api/verify/pix": verifyPix,
     "/api/verify/telefone": verifyPhone,
     "/api/verify/mensagem": createMessageVerifier(lookupDomain),
@@ -227,13 +234,20 @@ export function createVerificationServer(
           headers: { "content-type": contentType },
         }).formData();
         const value = form.get("value");
+        // Só value, method e os campos opcionais da rota, cada um uma vez e como texto.
+        const allowed = new Set(["value", "method", ...(route.optional ?? [])]);
+        const keys = [...form.keys()];
+        const extras = Object.fromEntries((route.optional ?? []).map((key) => [key, form.get(key) ?? undefined]));
         if (
-          [...form].length === 2 &&
+          keys.every((key) => allowed.has(key)) &&
+          new Set(keys).size === keys.length &&
+          keys.includes("method") &&
+          [...form.values()].every((item) => typeof item === "string") &&
           route.methods.includes(form.get("method")) &&
           typeof value === "string"
         ) {
-          lab = labResult(labMode, request.url, value);
-          if (!lab) input = route.parse(value, form.get("method"));
+          lab = labResult(labMode, request.url, value, extras);
+          if (!lab) input = route.parse(value, form.get("method"), extras);
         }
       } catch {
         return send(response, 400, { error: "Requisição inválida." });

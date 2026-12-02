@@ -271,8 +271,10 @@ test("rota /api/verify/link valida a URL e converte falha da fonte em 502", asyn
     return fetch(url, { method: "POST", body });
   };
 
-  assert.equal((await post("http://10.0.0.1/")).status, 400);
-  assert.equal((await post("https://a:b@site.com.br")).status, 400);
+  // Desde a conferência de links, IP e credenciais viram sinais de risco (high_risk), sem consultar a fonte.
+  assert.equal((await (await post("http://10.0.0.1/")).json()).status, "high_risk");
+  assert.equal((await (await post("https://a:b@site.com.br")).json()).status, "high_risk");
+  assert.equal((await post("ftp://site.com.br")).status, 400);
   assert.equal((await post("https://site.com.br", "cnpj")).status, 400);
   const ok = await post("https://Www.Site.com.br/x?y=1", "colar");
   assert.equal(ok.status, 200);

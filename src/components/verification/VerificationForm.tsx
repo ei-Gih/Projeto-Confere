@@ -26,6 +26,8 @@ export function VerificationForm({ type }: { type: VerificationType }) {
   const [reading, setReading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [notice, setNotice] = useState("");
+  // Campo opcional: nome informado (CNPJ) ou empresa que deveria receber (Pix).
+  const [extraText, setExtraText] = useState("");
   const { loading, error, setError, submit } = useVerification(type);
   const inputRef = useRef<HTMLInputElement>(null);
   const decodeId = useRef(0);
@@ -48,6 +50,7 @@ export function VerificationForm({ type }: { type: VerificationType }) {
     setError("");
     setConfirmed(false);
     setNotice("");
+    setExtraText("");
   }
   async function paste() {
     try {
@@ -138,7 +141,12 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                   );
                   return;
                 }
-                void submit({ value, method, file });
+                const extra: Record<string, string> = {};
+                if (type === "empresa" && method === "cnpj" && extraText.trim())
+                  extra.nome = extraText.trim();
+                if (type === "pix" && extraText.trim())
+                  extra.empresa = extraText.trim();
+                void submit({ value, method, file, extra });
               }}
             >
               {type === "empresa" && (
@@ -316,6 +324,35 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                   )}
                 </>
               )}
+              {((type === "empresa" && method === "cnpj") ||
+                type === "pix") &&
+                (!qrMethod || value) && (
+                  <div className="field">
+                    <label htmlFor="extra-input">
+                      {type === "pix"
+                        ? "Empresa que deveria receber (opcional)"
+                        : "Nome informado (opcional)"}
+                    </label>
+                    <input
+                      id="extra-input"
+                      type="text"
+                      maxLength={150}
+                      value={extraText}
+                      placeholder={
+                        type === "pix"
+                          ? "Nome da empresa cadastrada"
+                          : "Nome como foi apresentado a você"
+                      }
+                      aria-describedby="extra-help"
+                      onChange={(e) => setExtraText(e.target.value)}
+                    />
+                    <small id="extra-help" className="field-help">
+                      {type === "pix"
+                        ? "Se souber quem deveria receber, compare com a chave."
+                        : "Se informado, comparamos com o cadastro da empresa."}
+                    </small>
+                  </div>
+                )}
               <p id="field-help" className="field-help">
                 {definition.help}
               </p>

@@ -4,9 +4,11 @@
 // Sem reputação: o melhor resultado é "format_valid", quando há itens e todos
 // passam nas checagens; qualquer problema ou item não conferido gera "inconclusive".
 
+import { compareHost, linkInput, loadOfficialDomains } from "./links.mjs";
 import { analyzeBrCode, PIX_REFERENCE, pixKeyKind } from "./pix.mjs";
-import { linkHost, registrableBrDomain } from "./rdap.mjs";
+import { registrableBrDomain } from "./rdap.mjs";
 import { FORMAT_VALID_NOTICE, source } from "./resultado.mjs";
+import { detectTextSignals, SIGNALS_REFERENCE } from "./sinais.mjs";
 import { analyzeBrazilian, DDD_REFERENCE } from "./telefone.mjs";
 
 const URL_REFERENCE = ["Padrão de URL (WHATWG) — conferência local", "https://url.spec.whatwg.org/"];
@@ -54,8 +56,10 @@ export function messageInput(value) {
 }
 
 /** Cria o verificador; lookupDomain é o mesmo adaptador RDAP da rota de link. */
-export function createMessageVerifier(lookupDomain) {
+export function createMessageVerifier(lookupDomain, officialDomains = loadOfficialDomains()) {
   return async function verifyMessage(text) {
+    const hosts = [];
+    const linkSignals = [];
     const items = extractItems(text);
     const evidence = [];
     const sources = new Map();
@@ -98,12 +102,25 @@ export function createMessageVerifier(lookupDomain) {
     let consulted = 0;
     const seenDomains = new Set();
     for (const raw of items.urls) {
-      const host = linkHost(raw.startsWith("www.") ? `https://${raw}` : raw);
-      if (!host) {
-        note(false, `Endereço com formato inválido ou com usuário, senha ou IP: ${raw.slice(0, 80)}.`);
+      const parsed = linkInput(raw.startsWith("www.") ? `https://${raw}` : raw);
+      if (!parsed) {
+        note(false, `Endereço com formato inválido: ${raw.slice(0, 80)}.`);
         continue;
       }
       addSource(source(...URL_REFERENCE));
+      const host = parsed.host;
+      hosts.push(host);
+      // Mesma comparação da rota de link: imitação de domínio oficial ou sinais no endereço.
+      const compared = compareHost(parsed, officialDomains);
+      if (compared.lookalikes.length || compared.signals.length) {
+        const detail = [
+          ...compared.lookalikes.map(({ entry, reason }) => `parecido com ${entry.domain} (${entry.company}): ${reason}`),
+          ...compared.signals,
+        ].join("; ");
+        linkSignals.push({ id: "link_suspeito", label: "Link com sinais de imitação ou risco", trecho: host, advice: "Não abra o link. Digite o endereço oficial no navegador." });
+        note(false, `Link para ${host}: ${detail}`);
+        continue;
+      }
       const domain = registrableBrDomain(host);
       if (!domain) {
         const punycode = host.split(".").some((label) => label.startsWith("xn--"));
@@ -136,6 +153,34 @@ export function createMessageVerifier(lookupDomain) {
       items.urls.length + items.brCodes.length + items.evps.length +
       items.emails.length + items.cpfs.length + items.phones.length;
     const valid = total > 0 && allOk;
+    const { signals: textSignals, aiMarker } = detectTextSignals(text, items, hosts);
+    const signals = [...textSignals, ...linkSignals];
+    const aiNote = aiMarker
+      ? [`A mensagem traz um marcador explícito de conteúdo gerado por IA: "${aiMarker}". Isso não indica, sozinho, golpe.`]
+      : [];
+    const noAiInference = "O Confere não deduz uso de inteligência artificial pelo estilo do texto; só reconhece marcadores explícitos.";
+    if (signals.length) {
+      return {
+        type: "mensagem",
+        status: "high_risk",
+        analyzedAt: new Date().toISOString(),
+        demonstrative: false,
+        title: "Mensagem com sinais comuns em golpes",
+        summary: `O Confere encontrou ${signals.length} sinal(is) comuns em tentativas de golpe. Os sinais não provam que a mensagem é golpe, mas pedem cautela.`,
+        evidence: [
+          ...signals.map((item) => `Sinal: ${item.label}${item.trecho ? ` (trecho: "${item.trecho}")` : ""}.`),
+          ...aiNote,
+          ...evidence,
+        ],
+        sources: [source(...SIGNALS_REFERENCE), ...sources.values()],
+        limitations: [
+          "Os sinais são reconhecidos por palavras e padrões do texto; o Confere não avalia a intenção de quem enviou.",
+          noAiInference,
+          "O texto não foi gravado nem enviado a serviços externos; apenas domínios .br extraídos podem ser consultados no RDAP do Registro.br.",
+        ],
+        recommendations: [...new Set(signals.map((item) => item.advice))],
+      };
+    }
     return {
       type: "mensagem",
       status: valid ? "format_valid" : "inconclusive",
@@ -151,10 +196,11 @@ export function createMessageVerifier(lookupDomain) {
         : valid
           ? `${FORMAT_VALID_NOTICE} Foram conferidos ${total} itens (links, códigos Pix, chaves ou telefones); a mensagem em si não foi avaliada.`
           : `Foram encontrados ${total} itens, e ao menos um tem problema de formato ou não pôde ser conferido. Isso não indica se a mensagem é golpe.`,
-      evidence,
+      evidence: [...(total ? ["Nenhum sinal de golpe reconhecido no texto."] : []), ...aiNote, ...evidence],
       sources: [...sources.values()],
       limitations: [
-        "O Confere conferiu só o formato dos itens extraídos. Não avaliou a intenção nem o conteúdo da mensagem.",
+        "O Confere conferiu o formato dos itens e procurou sinais conhecidos de golpe no texto; não encontrar sinais não garante que a mensagem é segura.",
+        noAiInference,
         "O texto não foi enviado a serviços externos; apenas domínios .br extraídos foram consultados no RDAP do Registro.br.",
       ],
       recommendations: [

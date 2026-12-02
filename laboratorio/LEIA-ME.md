@@ -146,9 +146,106 @@ Com `CONFERE_LAB=1` no servidor e o site rodando (`npm run dev`), abra `http://1
 
 Os casos `C01` (documentação) são conferidos à mão: leia esta seção e confirme que ela diz que o modo é só para apresentação, que é ativado só com `CONFERE_LAB=1`, que não existe em produção e que não usa dados reais.
 
+## Funções novas: passo a passo para o testador
+
+Tudo nesta seção é **fictício**. Os domínios oficiais são uma **lista de exemplo** do Confere, mantida à mão. Ela não é a lista oficial de nenhuma empresa. As empresas e chaves Pix são **bases fictícias** do laboratório.
+
+Antes de começar, suba a API e o site como nos Passos 1 e 2, com as variáveis da tabela. Nenhuma delas é segredo.
+
+| Teste | Variáveis no servidor (API) | Variáveis no site (Vite) |
+|---|---|---|
+| Links (1) | nenhuma | nenhuma |
+| Mensagens (2) | nenhuma | nenhuma |
+| Empresa fictícia (3) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` |
+| Pix fictício (4) | `CONFERE_LAB=1` | não precisa (só pelo terminal) |
+| Telefone fictício (5) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` |
+| Painel (6) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` |
+
+### (1) Links com domínios oficiais de exemplo
+
+Abra **Site ou link**, cole cada endereço e clique em **Verificar agora**.
+
+| Digite | Deve aparecer | NÃO deve aparecer |
+|---|---|---|
+| `https://www.correios.com.br` | "Domínio da lista de domínios oficiais" e "pertence a correios.com.br" | um selo de "seguro" ou "golpe" |
+| `https://www.bb.com.br` | "Domínio da lista de domínios oficiais" (Banco do Brasil) | — |
+| `https://www.caixa.gov.br` | "Domínio da lista de domínios oficiais" (Caixa) | — |
+| `https://www.nubank.com.br` | "Domínio da lista de domínios oficiais" (Nubank) | — |
+| `https://www.gov.br` | "Domínio da lista de domínios oficiais" (Governo Federal) | — |
+| `https://www.mercadolivre.com.br/ofertas` | "Domínio da lista de domínios oficiais" (Mercado Livre) | — |
+| `https://mercado-livre-ofertas.example` (**parecido**) | "Endereço com sinais de imitação ou risco" e a lista de sinais | "Domínio da lista de domínios oficiais" |
+
+**Link com credenciais** (usuário e senha no endereço): digite `https://usuario:senhateste@www.mercadolivre.com.br`. No navegador, o formulário **recusa antes do envio**: "Informe um endereço http ou https válido, sem credenciais." Esse é o comportamento da tela. O resultado de alto risco vem da API, e você o vê pelo terminal (casos `L04` e `L08` do `executar.mjs`), que devolvem "Endereço com sinais de imitação ou risco". Não use credenciais reais.
+
+Os endereços acima são só de teste: nenhum precisa estar no ar.
+
+### (2) Mensagens com sinais de golpe, e a mensagem com IA marcada
+
+Abra **Mensagem**, cole o texto e clique em **Verificar agora**.
+
+**Mensagem com sinais de golpe:** cole `Urgente! Pague agora o boleto para liberar sua conta: https://mercado-livre-ofertas.example`
+
+- Deve aparecer: "Mensagem com sinais comuns em golpes", com a lista "Sinal: Urgência ou prazo curto (trecho: "urgente")" e outros sinais.
+- NÃO deve aparecer "Formato válido" como resultado final. O aviso é de cautela, não um veredito.
+
+**Mensagem com IA marcada:** cole `X-AI-Generated: sim Confirme seu cadastro em https://www.correios.com.br`
+
+- Deve aparecer: "Formato dos itens da mensagem correto" e, nas evidências, a linha "A mensagem traz um marcador explícito de conteúdo gerado por IA: "X-AI-Generated: sim". Isso não indica, sozinho, golpe."
+- NÃO deve aparecer o marcador tratado como prova de golpe. O status continua sendo de formato.
+
+### (3) Empresa com CNPJ fictício (`XX`)
+
+Use as variáveis da tabela. Abra **Empresa**, escolha **CNPJ** e digite:
+
+- `XX.XXX.XXX/0001-11`: deve aparecer "Exemplo fictício — cadastro ativo na base". NÃO deve aparecer "Verificado com fonte" com uma fonte real (Receita ou BrasilAPI).
+- `XX.XXX.XXX/0001-12`: deve aparecer "Exemplo fictício — situação irregular na fonte" e "suspenso". NÃO deve aparecer "ativo".
+
+**Campo de nome:** hoje o formulário do navegador **não tem campo de nome** no modo CNPJ. Só existe o campo de CNPJ. A comparação de nome, com divergência ou coincidência, **é testada pelo terminal**, com os casos `F06` e `F07`:
+
+```
+node --experimental-strip-types laboratorio/executar.mjs --modalidade=empresa
+```
+
+- Nome divergente (`F06`, `F07`): deve aparecer "Exemplo fictício — Nome informado não corresponde ao cadastro" (inconclusivo). NÃO deve aparecer "Verificado".
+- Nome que confere (`F08`): o nome informado é a razão social `BRISA ELETRONICOS FICTICIOS LTDA`. Deve aparecer "coincide com a razão social", com "cadastro ativo na base". NÃO deve aparecer "não corresponde".
+
+### (4) Pix com chave fictícia e a empresa informada
+
+Abra **Pix ou QR Code**, escolha **Copia e cola** e digite a chave `pagamentos@oficina-horizonte.invalid`.
+
+- Hoje o formulário **não tem campo de empresa** para o Pix. Só aparece o campo da chave. A comparação com a empresa que deveria receber **é testada pelo terminal**, com os casos `X05` e `X06`:
+
+```
+node --experimental-strip-types laboratorio/executar.mjs --modalidade=pix
+```
+
+- Empresa certa (`X05`, "Oficina Horizonte Fictícia"): deve aparecer "Exemplo fictício — chave cadastrada da empresa" e "Empresa informada coincide com o cadastro".
+- Empresa errada (`X06`, "Padaria Aurora Fictícia"): deve aparecer "Exemplo fictício — chave de outra empresa" e "não coincide com a do cadastro". NÃO deve aparecer "coincide".
+
+### (5) Telefone fictício com DDD 00
+
+Abra **Telefone**, deixe **BR +55** e digite:
+
+- `00900000001` (suspeito): deve aparecer "Exemplo fictício — número suspeito" e "Simulação de alto risco". NÃO deve aparecer "Formato válido" como resultado final.
+- `00900000010` (válido na base): deve aparecer "Exemplo fictício — número válido na base", com o selo "Formato válido". NÃO deve aparecer "Verificado com fonte": a base fictícia não é fonte real.
+
+Sem `CONFERE_LAB`, o DDD 00 é recusado como inexistente (caso `T02`). É o esperado no modo normal.
+
+### (6) Painel /laboratorio com o verde simulado
+
+Com as variáveis da tabela, abra `http://127.0.0.1:5173/laboratorio`.
+
+1. Escolha **Modalidade: empresa** e **Situação: positivo**.
+2. Clique em **Simular resultado**.
+
+- Deve aparecer o cartão verde **"Verificado com fonte"**, com o título "Exemplo fictício — cadastro ativo na base", a fonte **"Exemplo fictício — fonte de laboratório"** e o aviso "Demonstração — exemplo fictício".
+- NÃO deve aparecer uma fonte real (órgão, banco ou empresa verdadeira). O verde é simulado e não comprova nada sobre um CNPJ real.
+
+Sem `CONFERE_LAB=1` no servidor, `/laboratorio` responde **404**.
+
 ## O que não é testado aqui
 
 - Documento real: a API não tem rota de documento. No navegador, o resultado é demonstrativo.
-- Busca de empresa por nome: a API só aceita CNPJ. O modo nome do navegador é só demonstração.
+- Busca de empresa por nome: não existe. O campo de nome só compara com um CNPJ informado, e na tela ele ainda não aparece.
 - Câmera e QR Code: dependem do aparelho e da permissão do navegador.
-- Reputação de links e da mensagem: o Confere não faz essa análise.
+- Reputação real de links e de mensagens: a lista de domínios oficiais é de exemplo, e a análise de sinais é por regras de texto. Não é consulta de reputação.

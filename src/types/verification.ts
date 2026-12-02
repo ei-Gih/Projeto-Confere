@@ -53,4 +53,6 @@ export interface VerificationInput {
   value: string;
   method?: string;
   file?: File;
+  /** Campos opcionais aceitos pelo servidor: "nome" (CNPJ) e "empresa" (Pix). */
+  extra?: Record<string, string>;
 }
