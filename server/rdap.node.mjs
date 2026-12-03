@@ -272,7 +272,7 @@ test("rota /api/verify/link valida a URL e converte falha da fonte em 502", asyn
   };
 
   // Desde a conferência de links, IP e credenciais viram sinais de risco (high_risk), sem consultar a fonte.
-  assert.equal((await (await post("http://10.0.0.1/")).json()).status, "high_risk");
+  assert.equal((await (await post("http://10.0.0.1/")).json()).status, "inconclusive"); // IP isolado: cautela
   assert.equal((await (await post("https://a:b@site.com.br")).json()).status, "high_risk");
   assert.equal((await post("ftp://site.com.br")).status, 400);
   assert.equal((await post("https://site.com.br", "cnpj")).status, 400);

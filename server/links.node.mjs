@@ -25,22 +25,23 @@ test("utilitários: distância de edição e esqueleto de caracteres semelhantes
   assert.equal(skeleton("nubаnk"), "nubank"); // "а" cirílico
 });
 
-test("domínio igual à lista → verified com fonte local datada", async () => {
+test("domínio igual à lista → format_valid (a lista de exemplo nunca gera verde)", async () => {
   const result = await check("https://mercadolivre.com.br/oferta/123");
-  assert.equal(result.status, "verified");
-  assert.match(result.evidence.join("\n"), /Domínio igual mercadolivre\.com\.br \(Mercado Livre\)/);
+  assert.equal(result.status, "format_valid");
+  assert.equal(result.title, "Domínio consta na lista de exemplo");
+  assert.match(result.summary, /não é a lista oficial/);
+  assert.match(result.evidence.join("\n"), /domínio igual a mercadolivre\.com\.br \(Mercado Livre\)/);
   assert.match(result.sources[0].name, /^Lista local de domínios oficiais do Confere \(exemplo, versão 1/);
   assert.ok(!Number.isNaN(Date.parse(result.sources[0].checkedAt)));
   assert.match(result.limitations[0], /não é a lista oficial/);
 });
 
-test("subdomínio legítimo → verified", async () => {
+test("subdomínio legítimo → format_valid com a comparação explicada", async () => {
   const result = await check("https://www.correios.com.br/rastreio");
-  assert.equal(result.status, "verified");
-  assert.match(result.evidence.join("\n"), /Subdomínio de correios\.com\.br/);
-  assert.equal((await check("https://servicos.receita.gov.br")).status, "verified");
+  assert.equal(result.status, "format_valid");
+  assert.match(result.evidence.join("\n"), /subdomínio de correios\.com\.br/);
+  assert.equal((await check("https://servicos.receita.gov.br")).status, "format_valid");
 });
-
 test("domínios parecidos → high_risk com a explicação da comparação", async () => {
   const cases = {
     "https://mercadolivre.com": /mesmo nome do domínio oficial/,
@@ -61,27 +62,31 @@ test("domínios parecidos → high_risk com a explicação da comparação", asy
   }
 });
 
-test("caracteres não ASCII e punycode → high_risk", async () => {
-  for (const url of ["https://nubаnk.com.br", "https://xn--nubnk-3ve.com.br"]) {
+test("IDN que imita marca → high_risk; IDN, acento ou punycode sem imitação → inconclusive", async () => {
+  for (const url of ["https://nubаnk.com.br", "https://xn--nubnk-6ve.com.br"]) {
     const result = await check(url);
     assert.equal(result.status, "high_risk", url);
-    assert.match(result.evidence.join("\n"), /não ASCII ou punycode/);
+    assert.match(result.evidence.join("\n"), /Parecido com nubank\.com\.br/);
   }
   assert.equal(linkInput("https://nubаnk.com.br").nonAscii, true);
+  const accent = await createLinkVerifier(noNetwork, list)(linkInput("https://padaria-são-joão.com.br"));
+  assert.equal(accent.status, "inconclusive");
+  assert.match(accent.evidence.join("\n"), /não ASCII ou punycode/);
 });
 
-test("excesso de hífens, credenciais e IP literal → high_risk", async () => {
-  assert.match((await check("https://atualize-sua-conta-agora.com")).evidence.join("\n"), /3 hífens/);
+test("hífens ou IP isolados → inconclusive; credenciais na URL → high_risk", async () => {
+  const hyphens = await check("https://atualize-sua-conta-agora.com");
+  assert.equal(hyphens.status, "inconclusive");
+  assert.match(hyphens.evidence.join("\n"), /3 hífens; isso sozinho não indica imitação/);
   const credentials = await check("https://mercadolivre.com.br@golpe.example");
   assert.equal(credentials.status, "high_risk");
   const officialWithUser = await check("https://usuario@mercadolivre.com.br");
   assert.equal(officialWithUser.status, "high_risk");
   assert.match(officialWithUser.evidence.join("\n"), /usuário ou senha/);
   const ip = await check("http://192.168.0.10/login");
-  assert.equal(ip.status, "high_risk");
+  assert.equal(ip.status, "inconclusive");
   assert.match(ip.evidence.join("\n"), /número IP/);
 });
-
 test("fora da lista e sem sinal → segue para o registro, nunca verified", async () => {
   const consulted = [];
   const delegated = createLinkVerifier(async (host) => {

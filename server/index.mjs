@@ -47,6 +47,7 @@ const ROUTES = {
   "/api/verify/pix": {
     methods: ["colar", "camera", "imagem"],
     optional: ["empresa"], // usado só pela base fictícia do laboratório
+    labOnly: ["empresa"], // fora do laboratório é aceito e descartado (o Front deve ocultá-lo)
     parse: pixInput,
     invalid: "Informe um código Pix ou uma chave com até 1.024 caracteres.",
     failure: "Não foi possível conferir o formato agora.",
@@ -237,7 +238,12 @@ export function createVerificationServer(
         // Só value, method e os campos opcionais da rota, cada um uma vez e como texto.
         const allowed = new Set(["value", "method", ...(route.optional ?? [])]);
         const keys = [...form.keys()];
-        const extras = Object.fromEntries((route.optional ?? []).map((key) => [key, form.get(key) ?? undefined]));
+        // Campos só do laboratório (ex.: "empresa" do Pix) são descartados fora do modo laboratório.
+        const extras = Object.fromEntries(
+          (route.optional ?? [])
+            .filter((key) => labMode || !(route.labOnly ?? []).includes(key))
+            .map((key) => [key, form.get(key) ?? undefined]),
+        );
         if (
           keys.every((key) => allowed.has(key)) &&
           new Set(keys).size === keys.length &&

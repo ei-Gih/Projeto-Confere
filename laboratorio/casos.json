@@ -140,11 +140,11 @@
       "metodo": "url",
       "rota": "/api/verify/link",
       "entrada": "http://192.168.0.1/x",
-      "statusEsperado": "high_risk",
+      "statusEsperado": "inconclusive",
       "trechoEsperado": "número IP",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (IP literal)",
-      "observacao": "Endereço com IP em vez de domínio é sinal de risco: alto risco, sem consultar fonte."
+      "observacao": "IP no lugar do domínio, sem imitação de marca: cautela (inconclusivo), não alto risco."
     },
     {
       "id": "L07",
@@ -152,11 +152,11 @@
       "metodo": "url",
       "rota": "/api/verify/link",
       "entrada": "https://www.mercadolivre.com.br/ofertas",
-      "statusEsperado": "verified",
-      "trechoEsperado": "Subdomínio de mercadolivre.com.br",
+      "statusEsperado": "format_valid",
+      "trechoEsperado": "subdomínio de mercadolivre.com.br",
       "precisaRede": false,
       "rotulo": "PÚBLICO REAL (domínio da lista local de exemplo)",
-      "observacao": "Domínio da lista local de exemplo do Confere. Confirma o domínio, não a oferta. Sem consulta externa."
+      "observacao": "Domínio consta na lista de EXEMPLO do Confere. A lista não é oficial, então nunca gera verificado: formato válido com a comparação explicada."
     },
     {
       "id": "L08",
@@ -325,11 +325,11 @@
       "metodo": "colar",
       "rota": "/api/verify/mensagem",
       "entrada": "Pague seu boleto em https://www.registro.br agora",
-      "statusEsperado": "high_risk",
-      "trechoEsperado": "Pedido de pagamento por boleto",
+      "statusEsperado": "inconclusive",
+      "trechoEsperado": "Ponto de atenção: Pedido de pagamento por boleto",
       "precisaRede": false,
       "rotulo": "PÚBLICO REAL (link .br)",
-      "observacao": "Pedido de pagamento por boleto no texto é sinal comum de golpe: alto risco, sem afirmar golpe. O link .br não precisa de rede para o sinal."
+      "observacao": "Um sinal isolado (pedido de pagamento por boleto) vira inconclusivo com cautela, não alto risco."
     },
     {
       "id": "M02",
@@ -337,11 +337,23 @@
       "metodo": "colar",
       "rota": "/api/verify/mensagem",
       "entrada": "Pague com este código: 00020126390014br.gov.bcb.pix0117teste@exemplo.com520400005303986540510.005802BR5912FICTICIO LAB6009SAO PAULO63044D00",
-      "statusEsperado": "high_risk",
-      "trechoEsperado": "Pedido de pagamento por Pix",
+      "statusEsperado": "inconclusive",
+      "trechoEsperado": "Ponto de atenção: Pedido de pagamento por Pix",
       "precisaRede": false,
       "rotulo": "FICTÍCIO (Pix com CRC correto)",
-      "observacao": "Pedido de pagamento com código Pix no texto é sinal comum de golpe (o CRC continua conferido nas evidências)."
+      "observacao": "Um sinal isolado (pedido de pagamento com Pix) vira inconclusivo com cautela; o CRC segue conferido nas evidências."
+    },
+    {
+      "id": "M08",
+      "modalidade": "mensagem",
+      "metodo": "colar",
+      "rota": "/api/verify/mensagem",
+      "entrada": "URGENTE: seu CPF será bloqueado hoje. Pague a taxa de desbloqueio em https://bit.ly/exemplo-ficticio",
+      "statusEsperado": "high_risk",
+      "trechoEsperado": "Mensagem com sinais comuns em golpes",
+      "precisaRede": false,
+      "rotulo": "FICTÍCIO (mensagem clássica de golpe)",
+      "observacao": "Vários sinais independentes (urgência, ameaça de bloqueio, pagamento para liberar, link encurtado): alto risco, sem afirmar golpe."
     },
     {
       "id": "M03",
@@ -532,11 +544,11 @@
       "rota": null,
       "manual": true,
       "entrada": "PDF com assinatura inválida (arquivo FICTÍCIO criado no navegador)",
-      "statusEsperado": "demonstrativo",
-      "trechoEsperado": "Exemplo fictício",
+      "statusEsperado": "indisponivel",
+      "trechoEsperado": "Consulta real indisponível",
       "precisaRede": false,
       "rotulo": "FICTÍCIO",
-      "observacao": "Não há rota /api/verify/documento. No navegador, o resultado é demonstrativo ('Exemplo fictício'), sem análise real."
+      "observacao": "Não há rota /api/verify/documento. O navegador informa indisponibilidade e bloqueia o envio; só valida tipo e tamanho localmente."
     },
     {
       "id": "D02",
@@ -558,11 +570,11 @@
       "rota": null,
       "manual": true,
       "entrada": "PDF mínimo válido (arquivo FICTÍCIO criado no navegador)",
-      "statusEsperado": "demonstrativo",
-      "trechoEsperado": "Exemplo fictício",
+      "statusEsperado": "indisponivel",
+      "trechoEsperado": "Consulta real indisponível",
       "precisaRede": false,
       "rotulo": "FICTÍCIO",
-      "observacao": "Aceito pelo navegador, mas o resultado é só demonstrativo."
+      "observacao": "Não há rota /api/verify/documento. O navegador informa indisponibilidade e bloqueia o envio; só valida tipo e tamanho localmente."
     },
     {
       "id": "F01",

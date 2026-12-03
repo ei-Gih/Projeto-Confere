@@ -12,7 +12,7 @@ const active = {
   title: "Cadastro ativo na fonte consultada",
   summary: "s",
   evidence: ["Razão social na fonte: EMPRESA EXEMPLO COMERCIO LTDA."],
-  sources: [{ name: "BrasilAPI — CNPJ", checkedAt }],
+  sources: [{ name: "BrasilAPI — CNPJ", url: "https://brasilapi.com.br/docs#tag/CNPJ", checkedAt }],
   limitations: ["l"],
   recommendations: [],
   analyzedAt: checkedAt,

@@ -351,23 +351,16 @@ describe("verify — modalidade e evidência", () => {
     }
   });
 
-  it("mantém buscas por nome e modalidades com arquivos no modo local", async () => {
-    vi.useFakeTimers();
+  it("documento e empresa por nome falham na hora, sem atraso falso e sem chamar a rede", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const { verify } = await loadApi(BASE);
-    const results = Promise.all([
-      verify("empresa", { value: "Exemplo", method: "nome" }),
-      verify("documento", {
-        value: "",
-        file: new File(["exemplo"], "arquivo.pdf"),
-      }),
-    ]);
-    await vi.advanceTimersByTimeAsync(650);
-    expect((await results).map((result) => result.demonstrative)).toEqual([
-      true,
-      true,
-    ]);
+    await expect(verify("empresa", { value: "Exemplo", method: "nome" })).rejects.toThrow(
+      "ainda não tem fonte real",
+    );
+    await expect(
+      verify("documento", { value: "", file: new File(["exemplo"], "arquivo.pdf") }),
+    ).rejects.toThrow("ainda não tem fonte real");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

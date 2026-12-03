@@ -17,7 +17,7 @@ export const verifications = [
     icon: Link,
     placeholder: "https://exemplo.com",
     label: "Endereço do site",
-    help: "Cole o endereço completo. O Confere não abre o link informado.",
+    help: "Conferimos o domínio: se ele consta numa lista de exemplo de domínios oficiais, o resultado mostra isso; domínios .br são consultados no Registro.br; endereços parecidos ou com credenciais geram alerta. O link não é aberto.",
   },
   {
     type: "mensagem",
@@ -27,7 +27,7 @@ export const verifications = [
     icon: MessageCircle,
     placeholder: "Cole ou digite a mensagem suspeita aqui...",
     label: "Mensagem recebida",
-    help: "Remova senhas, dados pessoais desnecessários e informações bancárias sensíveis.",
+    help: "Procuramos links, códigos Pix, chaves, telefones e sinais comuns de golpe, como urgência, pedido de senha ou pagamento para liberar conta. Não avaliamos a intenção de quem enviou. Remova senhas e dados sensíveis.",
   },
   {
     type: "pix",
@@ -37,7 +37,7 @@ export const verifications = [
     icon: QrCode,
     placeholder: "Cole uma chave Pix ou código copia e cola",
     label: "Chave Pix ou código de pagamento",
-    help: "O Confere não realiza pagamentos nem transferências. A leitura de um código não valida o beneficiário.",
+    help: "Conferimos o formato da chave ou do código Pix. Não consultamos bancos nem o DICT, e a leitura de um código não valida o beneficiário. Não realizamos pagamentos.",
   },
   {
     type: "documento",
@@ -47,7 +47,7 @@ export const verifications = [
     icon: FileText,
     placeholder: "",
     label: "Documento",
-    help: "Selecione apenas o necessário. Não envie documentos com informações sensíveis.",
+    help: "Hoje só validamos o tipo e o tamanho do arquivo. O conteúdo não é analisado. Não envie documentos com informações sensíveis.",
   },
   {
     type: "telefone",
@@ -67,7 +67,7 @@ export const verifications = [
     icon: Building2,
     placeholder: "Digite o nome da empresa",
     label: "Nome da empresa",
-    help: "Um CNPJ ativo não comprova a legitimidade de uma comunicação, oferta ou investimento.",
+    help: "Consultamos o CNPJ na BrasilAPI. Se informar o nome, comparamos com a razão social e o nome fantasia. Um CNPJ ativo não comprova a legitimidade de uma comunicação, oferta ou investimento.",
   },
   {
     type: "autenticidade",
@@ -92,7 +92,7 @@ export const verifications = [
 /** Fontes por modalidade quando o serviço está configurado. */
 const realSources: Record<VerificationType, string> = {
   link: "Domínios .br pelo RDAP do Registro.br. Outros domínios não são consultados.",
-  empresa: "CNPJ numérico pela BrasilAPI. A busca por nome é demonstrativa.",
+  empresa: "CNPJ numérico pela BrasilAPI. Busca somente por nome indisponível.",
   pix: "Conferência de formato no servidor do Confere. Não consulta bancos nem o DICT.",
   telefone: "Formato e DDD pela lista pública da Anatel. Não consulta operadoras.",
   mensagem:
@@ -112,9 +112,13 @@ export const methodology = verifications.map((v) => ({
         : "Validação local do preenchimento e, quando aplicável, do formato informado.",
   sources: realSources[v.type],
   criteria:
-    "Com o serviço configurado (VITE_API_BASE_URL), o status vem do servidor do Confere e segue o modelo de três camadas: Verificado com fonte, Formato válido e sinais de alerta como orientação. Sem o serviço configurado, o resultado é um exemplo fixo, independente do conteúdo enviado.",
+    v.type === "documento"
+      ? "O navegador valida tipo e tamanho do arquivo. Não há rota de análise; o envio fica bloqueado com aviso de indisponibilidade."
+      : v.type === "empresa"
+        ? "Com a API configurada, consulta CNPJ e compara o nome opcional com o cadastro. Busca somente por nome fica indisponível. Sem API, os exemplos do navegador não analisam o conteúdo enviado."
+        : "Com o serviço configurado (VITE_API_BASE_URL), o status vem do servidor do Confere e segue o modelo de três camadas: origem verificada, formato válido e sinais de alerta como orientação. Sem o serviço, o exemplo do navegador não analisa o conteúdo enviado.",
   limitations:
-    "Mesmo com o serviço, não há garantia de origem nem avaliação completa de fraude. Sem o serviço configurado, a tela é demonstrativa e não analisa o dado informado.",
+    "Mesmo com o serviço, não há garantia de origem nem avaliação completa de fraude. Sem o serviço configurado, os exemplos do navegador não analisam o dado informado. Documento e busca somente por nome ficam indisponíveis.",
   additional:
     "Resultados reais trazem evidência e fonte com link e data. O status 'verificado' só aparece com fonte completa.",
 }));

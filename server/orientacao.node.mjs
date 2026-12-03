@@ -45,7 +45,7 @@ test("rota acrescenta a orientação sem alterar status, evidências nem fontes"
     title: "t",
     summary: "s",
     evidence: ["e"],
-    sources: [{ name: "BrasilAPI — CNPJ", checkedAt: "2026-11-30T21:00:00.000Z" }],
+    sources: [{ name: "BrasilAPI — CNPJ", url: "https://brasilapi.com.br/docs#tag/CNPJ", checkedAt: "2026-11-30T21:00:00.000Z" }],
     limitations: [],
     recommendations: [],
     analyzedAt: new Date().toISOString(),

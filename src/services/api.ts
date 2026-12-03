@@ -10,6 +10,10 @@ export async function verify(
   signal?: AbortSignal,
 ): Promise<VerificationResult> {
   if (signal?.aborted) throw new DOMException("Cancelado", "AbortError");
+  // Sem fonte real neste serviço: falha na hora, sem atraso e sem resultado simulado.
+  if (isUnavailableQuery(type, input.method)) {
+    throw new Error(UNAVAILABLE_MESSAGE);
+  }
   if (!usesRealVerification(type, input.method)) {
     // Modo sem API: resultado demonstrativo, sem fontes e sem análise real.
     await new Promise<void>((resolve, reject) => {
@@ -256,3 +260,11 @@ export function isLabSimulated(value: unknown): boolean {
     )
   );
 }
+
+/** Consultas que não têm fonte real em nenhum modo: documento e empresa por nome. */
+export function isUnavailableQuery(type: VerificationType, method?: string) {
+  return type === "documento" || (type === "empresa" && method !== "cnpj");
+}
+
+export const UNAVAILABLE_MESSAGE =
+  "Esta consulta ainda não tem fonte real neste serviço. Hoje estão disponíveis a consulta de CNPJ, as conferências de formato e a checagem de sinais em mensagens e links.";

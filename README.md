@@ -1,43 +1,63 @@
 # Confere
 
-**Antes de confiar, confirme.** Plataforma pública de segurança digital. Autora: **Gisele e Matheus**.
+**Antes de confiar, confirme.** O Confere reúne verificações de segurança digital e explica o que foi conferido, quais evidências apareceram e onde a análise termina.
 
-## Executar
+## Por que existe
 
-Requer Node.js 22.12 ou superior (Node 24 recomendado).
+Em pesquisa nacional do DataSenado de 2024, 24% das pessoas brasileiras com 16 anos ou mais disseram ter perdido dinheiro nos 12 meses anteriores por algum crime digital. Esse dado descreve a pesquisa, não mede a eficácia do Confere. [Fonte: DataSenado, 21ª edição da Pesquisa Panorama Político](https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado).
+
+O produto é um MVP de apresentação, de autoria de Gisele. Não substitui bancos, autoridades nem canais oficiais.
+
+## Visão do produto
+
+![Página inicial do Confere](docs/imagens/confere-inicio.png)
+
+*Página inicial do produto em execução local.*
+
+![Cinco possibilidades de resultado no Confere](docs/imagens/confere-resultados.png)
+
+*Como funciona: cinco resultados possíveis e seus limites.*
+
+## O que funciona com a API local
+
+- **Empresa:** consulta CNPJ numérico na BrasilAPI e pode comparar o nome informado com o cadastro. A busca apenas por nome não está disponível.
+- **Link:** compara com uma pequena lista local de exemplos e consulta RDAP do Registro.br apenas para domínios `.br`. Não é serviço de reputação.
+- **Pix:** valida formato de chave e BR Code localmente. Não consulta titular, bancos ou DICT.
+- **Telefone:** valida formato e DDD com lista pública da Anatel. Não consulta operadora nem titular.
+- **Mensagem:** extrai itens e avalia sinais por regras locais; pode consultar RDAP para até três domínios `.br`. O texto não é enviado a serviço externo.
+- **Autenticidade:** verifica códigos assinados pelo Confere e registros DNS SPF, DMARC e DKIM. A confirmação de código depende de chave pública configurada.
+- **Documento:** valida tipo e tamanho do arquivo; não lê nem analisa o conteúdo. O envio para análise fica indisponível.
+
+Os resultados distinguem origem verificada, formato válido, inconclusivo, alto risco e situação irregular informada pela fonte. Um formato válido não comprova legitimidade; sinais de risco não são um veredito sobre pessoas ou empresas.
+
+Sem API configurada, os exemplos do navegador são demonstrativos e não analisam o dado enviado. O laboratório usa dados fictícios e só deve ser habilitado em desenvolvimento.
+
+## Executar localmente
+
+Requer Node.js 22.12 ou superior. Instale dependências e inicie o site e a API em terminais separados:
 
 ```powershell
-cd C:\Users\Gisele\OneDrive\Documentos\Github\Confere
-npm install
+npm ci
+npm run dev:api
 npm run dev
 ```
 
-Abra a URL local exibida pelo Vite. Para produção: `npm run build`. Para conferir a compilação: `npm run preview`. Testes de validação: `npm test`.
+Abra a URL local exibida pelo Vite. Para uma demonstração do laboratório, use `npm run demo:lab`; o painel informa que os exemplos são fictícios. Não use o laboratório como consulta real.
 
-## Stack e organização
+## Validação
 
-React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter local e ZXing para leitura de QR Code. Páginas em `src/pages`, componentes em `src/components`, conteúdo em `src/data`, serviços REST em `src/services`, hooks em `src/hooks`, tipos em `src/types` e validações em `src/utils`. As sete modalidades usam um formulário reutilizável configurado por tipo, sem duplicação de páginas equivalentes.
+```powershell
+npm test
+npm run test:api
+npm run build
+```
 
-## Escopo do MVP
+O modo de desenvolvimento encaminha `/api` ao servidor local em `127.0.0.1:8787`. Variáveis `VITE_*` são públicas. Consulte [VALIDACAO.md](VALIDACAO.md) para evidências e limitações e [docs/ROTEIRO_PITCH.md](docs/ROTEIRO_PITCH.md) para a apresentação.
 
-As rotas `/`, `/verificar/link`, `/verificar/mensagem`, `/verificar/pix`, `/verificar/documento`, `/verificar/telefone`, `/verificar/empresa`, `/verificar/autenticidade`, `/resultado`, `/como-funciona`, `/sobre` e 404 estão implementadas.
+## Limites atuais
 
-Sem API configurada, nenhuma consulta gera resultado. A página de resultados aceita apenas respostas reais da API.
+Não há implantação pública, consulta de beneficiário Pix, reputação real de links ou telefones, busca de empresa por nome, nem análise de conteúdo de documentos. Ainda faltam validação com pessoas, teste de câmera e QR em hardware real e homologação em produção. A comparação completa com o Figma depende de acesso ao projeto.
 
-Arquivos são validados por extensão, assinatura inicial e tamanho (10 MB por padrão). Imagens têm pré-visualização local; PDFs não são executados nem exibidos em iframe. OCR, verificação de assinatura, análise de malware e reputação seguem fora do MVP. A câmera para leitura local de QR Code exige HTTPS ou localhost, permissão e hardware compatível.
+## Tecnologias
 
-## Consulta de CNPJ
-
-Para consultar CNPJ localmente, execute `npm run dev:api` e, em outro terminal, `npm run dev`. A rota `/api` é usada por padrão. Os botões continuam clicáveis nas opções sem integração e exibem a indisponibilidade após a validação. O Vite encaminha `POST /api/verify/empresa` ao servidor em `127.0.0.1:8787`. A consulta aceita CNPJ numérico e alfanumérico, com ou sem máscara. A busca por nome e as demais modalidades ficam indisponíveis.
-
-O formulário envia apenas `value` e `method=cnpj` em multipart. O backend encaminha somente o CNPJ normalizado à BrasilAPI, com o User-Agent fixo `Confere/0.2.0 (verificação de CNPJ; sem dados pessoais)`, sem imitar navegador. A fonte tem prazo de 5 segundos e limite de 256 KiB por resposta. O servidor usa cache em memória por até 60 segundos, sem gravar consultas ou registrar entradas em logs. O cliente usa o contrato `VerificationResult` em `src/types/verification.ts` e o limite de 20 segundos. Variáveis `VITE_*` são públicas.
-
-Cadastro ativo na fonte confirma apenas a situação cadastral informada. Resposta insuficiente ou ausência de cadastro na base gera resultado inconclusivo. Falha da fonte gera erro de serviço. Rode `npm run test:api` para testar o backend com a fonte simulada.
-
-Ao hospedar, configure fallback de SPA para `index.html` nas rotas do React Router. Fontes e ícones são empacotados localmente. Não há publicação automática ou serviço externo contratado.
-
-## Design e verificação
-
-Identidade, textos e fluxos seguem o briefing fornecido. Referência: https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg. A consulta ao Figma foi bloqueada pelo limite do plano MCP. A comparação visual com as telas originais segue pendente. O nome público do produto é **Confere**.
-
-Licenças das bibliotecas permanecem nos respectivos pacotes. Não há histórico ou metadados de autoria artificialmente criados.
+React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter local e ZXing. As sete modalidades compartilham formulários configuráveis. Fontes e ícones são empacotados localmente; não há publicação automática nem serviço pago contratado.

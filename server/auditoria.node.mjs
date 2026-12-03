@@ -20,7 +20,7 @@ const base = {
 
 // M1 ---------------------------------------------------------------------
 test("M1: verified sem evidência ou sem fonte datada é rebaixado para inconclusive", () => {
-  const ok = { ...base, status: "verified", evidence: ["e"], sources: [{ name: "Fonte", checkedAt }] };
+  const ok = { ...base, status: "verified", evidence: ["e"], sources: [{ name: "Fonte", url: "https://fonte.example", checkedAt }] };
   assert.equal(enforceEvidence(ok).status, "verified");
   for (const broken of [
     { evidence: [] },
@@ -29,7 +29,8 @@ test("M1: verified sem evidência ou sem fonte datada é rebaixado para inconclu
     { sources: [] },
     { sources: [{ name: "Fonte" }] },
     { sources: [{ name: "", checkedAt }] },
-    { sources: [{ name: "Fonte", checkedAt: "não é data" }] },
+    { sources: [{ name: "Fonte", url: "https://fonte.example", checkedAt: "não é data" }] },
+    { sources: [{ name: "Fonte sem link", checkedAt }] }, // verified exige link da fonte
   ]) {
     const result = enforceEvidence({ ...ok, ...broken });
     assert.equal(result.status, "inconclusive", JSON.stringify(broken));
@@ -37,6 +38,8 @@ test("M1: verified sem evidência ou sem fonte datada é rebaixado para inconclu
     assert.equal(result.limitations.at(-1), "l");
   }
   assert.equal(enforceEvidence({ ...ok, status: "format_valid", sources: [] }).status, "inconclusive");
+  // format_valid aceita fonte sem link (ex.: lista de exemplo), desde que datada.
+  assert.equal(enforceEvidence({ ...ok, status: "format_valid", sources: [{ name: "Lista", checkedAt }] }).status, "format_valid");
   assert.equal(enforceEvidence({ ...ok, status: "high_risk", evidence: [] }).status, "inconclusive");
   const inconclusive = { ...ok, status: "inconclusive", evidence: [] };
   assert.equal(enforceEvidence(inconclusive), inconclusive);

@@ -88,6 +88,33 @@
 - Modo laboratório (`server/laboratorio.mjs`): liga só com `CONFERE_LAB=1` e nunca com `NODE_ENV=production`. Em Pix, mensagem ou link, um valor que contenha `laboratorio-fictio@exemplo.invalid` volta `high_risk` com "Exemplo fictício de alto risco", `demonstrative: true`, sem fonte e sem consulta externa. Desligado, o identificador é texto comum. CNPJ inválido continua recusado.
 - `npm run test:api`: 90 casos (CNPJ 17, laboratório 5). `npm test`: 52. Build aprovado.
 
+## Calibração de risco, lista de exemplo de domínios e laboratório (revisão 11)
+
+- Mensagem (`server/sinais.mjs`, `server/mensagem.mjs`): `high_risk` só com sinal crítico (link que imita marca ou traz usuário e senha; pedido de senha ou código junto com pagamento ou link encurtado) ou com 2 ou mais sinais independentes. Um sinal isolado gera `inconclusive` ("Mensagem com um ponto de atenção"). O pedido de senha exige verbo de pedido e ignora negações como "não compartilhe". Casos cobertos: SMS de código legítimo, "esqueceu a senha" e boleto disponível não viram `high_risk`; a mensagem clássica de golpe continua `high_risk`. Uso de IA só é apontado por marcador explícito.
+- Link (`server/links.mjs`): comparação local com `server/dominios-oficiais.json`, lista de EXEMPLO (versão 1) que não é a lista oficial das empresas. Imitação de marca ou credencial na URL → `high_risk`. Hífens, IDN ou acento e IP isolados → `inconclusive`. Domínio da lista → `format_valid` ("Domínio consta na lista de exemplo"), nunca `verified`. Fora da lista e sem sinal → RDAP, como antes.
+- Regra geral: `verified` só sai com fonte que tenha link https e data da consulta. A fonte da assinatura Ed25519 passou a apontar para a especificação RFC 8032.
+- Empresa: campo opcional `nome` comparado com a razão social e o nome fantasia; divergência → `inconclusive`, explicada, sem falar em fraude.
+- Pix: o campo `empresa` só tem efeito no laboratório; fora dele, o servidor o descarta e o Front deve ocultá-lo.
+- Laboratório (só com `CONFERE_LAB=1`): bases fictícias de empresas, Pix e telefone em `laboratorio/dados` e 28 cenários simulados em `laboratorio/cenarios.json`, sempre com `demonstrative: true` e aviso de exemplo fictício.
+- Testes: `npm test` 77/77; `npm run test:api` 129/129, incluindo as regressões de falsos positivos da QA; build aprovado.
+
+## Revisão de apresentação e textos (revisão 12)
+
+- Reescritos README e roteiro de pitch para descrever o estado real das sete modalidades e explicar claramente laboratório, demonstração e recursos ausentes.
+- Abertura do pitch e página Sobre citam a pesquisa do DataSenado: em 2024, 24% das pessoas com 16 anos ou mais relataram perda financeira nos 12 meses anteriores por crime digital. Fonte oficial consultada em 03/12/2026: https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado. O número contextualiza o problema e não mede a eficácia do Confere.
+- Roteiro atualizado para mostrar checagem de CNPJ quando a fonte estiver disponível, formato Pix e um texto de exemplo controlado avaliado pelo motor real. Laboratório segue rotulado como fictício.
+- Revisão visual reportada pelo Front-end: em 390 px e 1280 px, sem sobreposição ou rolagem horizontal nas telas verificadas; borda dos campos corrigida de contraste 1,64:1 para 3,71:1, placeholder de 3,77:1 para 5,94:1. Em 1280 px, Empresa e Documento foram medidos sem captura. Setas decorativas do fluxo: 2,37:1, `aria-hidden`. O grid desktop com cinco resultados mostra três cards na primeira linha e dois centralizados na segunda; abaixo de 900 px mantém uma coluna.
+- Checagens executadas nesta revisão: `npm test` 77/77; `npm run test:api` 129/129; TypeScript e build aprovados. `npm run demo:lab` iniciou API e site; a rota POST-only respondeu 405 ao GET de disponibilidade e o painel respondeu HTTP 200. Serviços encerrados após a checagem.
+- Pendentes: teste humano com 3–5 pessoas, Figma, câmera e QR em hardware, capturas em 1280 px de Documento/Empresa e homologação de produção.
+
+## Avaliação e capturas finais (revisões 13–14)
+
+- Auditoria independente da revisão 13: **72/100** — Impacto 14, Criatividade 13, Validação 15, Relevância 15 e Apresentação 15. Foi um avanço de 3 pontos sobre os 69/100 da revisão 11.
+- A auditoria confirmou o uso correto do dado do DataSenado e distinguiu o texto fictício `.example` do processamento pelo motor real de regras locais. Isso não é reputação externa nem validação humana.
+- Revisão visual final reportada pelo Front-end: Como funciona em 390, 768 e 1280 px sem overflow nem sobreposição; no desktop, três resultados na primeira linha e dois centralizados na segunda. Pix no laboratório mantém o campo opcional restrito à flag de laboratório.
+- Foram incluídas no README duas capturas reais da página inicial e da seção de cinco resultados. Documento e Empresa por nome em 1280 px foram medidos sem captura.
+- Permanecem pendentes: teste humano, Figma, câmera e leitura de QR em dispositivo real, produção e validação dos fluxos de arquivo no navegador.
+
 ## Validações anteriores
 
 - Build de produção e checagem TypeScript executados.
@@ -105,6 +132,6 @@
 - Upload e leitura de QR Code por imagem: implementação presente, mas teste interativo interrompido por expiração da sessão da ferramenta de navegador.
 - Câmera: requer teste em hardware e permissão do usuário.
 - Revisão visual completa de todas as telas em todos os tamanhos e reconferência visual do ajuste de upload.
-- Reputação e análise de documentos seguem demonstrativas. A verificação de assinatura está implementada (fase 4) e foi testada com a chave real gerada na revisão 08.
+- Reputação não é consultada; Documento está indisponível para análise do conteúdo e só valida tipo/tamanho. A verificação de assinatura está implementada (fase 4) e foi testada com a chave real gerada na revisão 08.
 
 Somente consultas com API habilitada retornam resultados.

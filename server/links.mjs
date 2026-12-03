@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { domainToUnicode } from "node:url";
 import { registrableBrDomain } from "./rdap.mjs";
-import { source } from "./resultado.mjs";
+import { FORMAT_VALID_NOTICE, source } from "./resultado.mjs";
 
 const MAX_URL_LENGTH = 2048;
 const MAX_HYPHENS = 3;
@@ -85,17 +85,20 @@ export function linkInput(value) {
 
 /** Compara o host com a lista. Devolve { match, lookalikes, signals }. */
 export function compareHost(input, list) {
+  // signals: críticos (geram high_risk). cautions: pedem cuidado, mas isolados
+  // também aparecem em sites legítimos (geram inconclusive, nunca high_risk).
   const signals = [];
+  const cautions = [];
   if (input.credentials) signals.push("O endereço traz usuário ou senha antes do domínio, recurso usado para disfarçar o site real.");
-  if (input.ip) signals.push("O endereço usa um número IP no lugar de um nome de domínio.");
-  if (input.ip) return { match: undefined, lookalikes: [], signals };
+  if (input.ip) cautions.push("O endereço usa um número IP no lugar de um nome de domínio.");
+  if (input.ip) return { match: undefined, lookalikes: [], signals, cautions };
 
   const { host } = input;
   const unicode = domainToUnicode(host) || host;
   if (input.nonAscii || host.split(".").some((label) => label.startsWith("xn--")))
-    signals.push(`O domínio usa caracteres não ASCII ou punycode (${unicode}), comuns em imitações de endereços.`);
+    cautions.push(`O domínio usa caracteres não ASCII ou punycode (${unicode}); sites legítimos também usam acentos, mas imitações recorrem a isso.`);
   const hyphens = (host.match(/-/g) ?? []).length;
-  if (hyphens >= MAX_HYPHENS) signals.push(`O domínio tem ${hyphens} hífens, padrão comum em endereços falsos.`);
+  if (hyphens >= MAX_HYPHENS) cautions.push(`O domínio tem ${hyphens} hífens; isso sozinho não indica imitação.`);
 
   const match = list.entries.find((entry) => host === entry.domain || host.endsWith(`.${entry.domain}`));
   const lookalikes = [];
@@ -125,7 +128,7 @@ export function compareHost(input, list) {
         lookalikes.push({ entry, reason: "contém o nome da marca dentro de outro domínio" });
     }
   }
-  return { match, lookalikes, signals };
+  return { match, lookalikes, signals, cautions };
 }
 
 /** Verificador da rota de link; lookupDomain é o adaptador RDAP já existente. */
@@ -135,7 +138,7 @@ export function createLinkVerifier(lookupDomain, list = loadOfficialDomains()) {
   const listLimitation = `A lista local é um exemplo mantido manualmente e não é a lista oficial das empresas. ${list.aviso}`;
 
   return async function verifyLink(input) {
-    const { match, lookalikes, signals } = compareHost(input, list);
+    const { match, lookalikes, signals, cautions } = compareHost(input, list);
     const base = { type: "link", analyzedAt: new Date().toISOString(), demonstrative: false };
 
     if (signals.length || lookalikes.length) {
@@ -143,11 +146,12 @@ export function createLinkVerifier(lookupDomain, list = loadOfficialDomains()) {
         ...base,
         status: "high_risk",
         title: "Endereço com sinais de imitação ou risco",
-        summary: `O Confere comparou o endereço ${input.host} com a lista local de domínios oficiais e encontrou sinais de risco. Os sinais não provam que o site é golpe, mas pedem que você não use o link.`,
+        summary: `O Confere comparou o endereço ${input.host} com a lista de exemplo de domínios oficiais e encontrou imitação de marca ou credenciais no endereço. Os sinais não provam que o site é golpe, mas pedem que você não use o link.`,
         evidence: [
           `Endereço analisado: ${input.host}.`,
           ...lookalikes.map(({ entry, reason }) => `Parecido com ${entry.domain} (${entry.company}): ${reason}.`),
           ...signals,
+          ...cautions,
         ],
         sources: [listSource(), source(...URL_REFERENCE)],
         limitations: [
@@ -161,14 +165,16 @@ export function createLinkVerifier(lookupDomain, list = loadOfficialDomains()) {
     }
 
     if (match) {
+      // A lista é um exemplo sem URL oficial: nunca gera "verified" (verde).
       return {
         ...base,
-        status: "verified",
-        title: "Domínio da lista de domínios oficiais",
-        summary: `O endereço pertence a ${match.domain}, listado como domínio de ${match.company} na lista local do Confere. Isso confirma o domínio, não que a página ou a oferta sejam legítimas.`,
+        status: "format_valid",
+        title: "Domínio consta na lista de exemplo",
+        summary: `${FORMAT_VALID_NOTICE} O endereço pertence a ${match.domain}, que está na lista de exemplo do Confere como domínio de ${match.company}. A lista não é a lista oficial da empresa, e isso não confirma a página nem a oferta.`,
         evidence: [
           `Endereço analisado: ${input.host}.`,
-          `${input.host === match.domain ? "Domínio igual" : "Subdomínio de"} ${match.domain} (${match.company}).`,
+          `Comparação com a lista de exemplo: ${input.host === match.domain ? "domínio igual a" : "subdomínio de"} ${match.domain} (${match.company}).`,
+          ...cautions,
         ],
         sources: [listSource()],
         limitations: [
@@ -176,11 +182,33 @@ export function createLinkVerifier(lookupDomain, list = loadOfficialDomains()) {
           "O Confere não conferiu o conteúdo da página, a oferta nem o vendedor.",
         ],
         recommendations: [
-          "Mesmo em domínio oficial, confira a oferta e os dados de pagamento no aplicativo ou na sua conta.",
+          "Mesmo em domínio conhecido, confira a oferta e os dados de pagamento no aplicativo ou na sua conta.",
         ],
       };
     }
 
+    if (cautions.length) {
+      // Hífens, IDN/acentos ou IP isolados: cautela, nunca high_risk.
+      return {
+        ...base,
+        status: "inconclusive",
+        title: "Endereço com características que pedem cautela",
+        summary: `O endereço ${input.host} não imita nenhum domínio da lista de exemplo, mas tem características que também aparecem em sites falsos. Isso sozinho não indica golpe.`,
+        evidence: [
+          `Endereço analisado: ${input.host}.`,
+          `Comparação com a lista de exemplo: nenhum domínio parecido encontrado.`,
+          ...cautions,
+        ],
+        sources: [listSource(), source(...URL_REFERENCE)],
+        limitations: [
+          "A comparação é feita só com o texto do endereço; o site não foi aberto nem analisado.",
+          listLimitation,
+        ],
+        recommendations: [
+          "Na dúvida, não abra o link: digite o endereço oficial que você já conhece.",
+        ],
+      };
+    }
     // Fora da lista e sem sinal: segue o fluxo de registro (nunca verified).
     const result = await lookupDomain(input.host);
     const status = result?.status === "verified" ? "inconclusive" : result?.status;

@@ -55,12 +55,11 @@ test("mensagem com sinais vira high_risk, com a lista de sinais e as checagens d
   assert.ok(result.recommendations.length >= 2);
 });
 
-test("cada sinal de texto é reconhecido isoladamente", async () => {
+test("um sinal isolado vira inconclusive com cautela; nunca high_risk", async () => {
   const verify = createMessageVerifier(async () => ({ status: "format_valid", sources: [], evidence: [] }));
   const cases = {
     "Responda URGENTE, ainda hoje.": /Urgência/,
     "Informe a senha do aplicativo para confirmar.": /senha ou código/,
-    "Me passe o código de verificação que chegou.": /senha ou código/,
     "Pague R$ 19,90 para liberar sua conta.": /Pagamento para liberar/,
     "Seu CPF será bloqueado amanhã.": /Ameaça de bloqueio/,
     "Veja: https://bit.ly/abc123": /Link encurtado/,
@@ -68,12 +67,36 @@ test("cada sinal de texto é reconhecido isoladamente", async () => {
   };
   for (const [message, label] of Object.entries(cases)) {
     const result = await verify(message);
-    assert.equal(result.status, "high_risk", message);
-    assert.match(result.evidence.join("\n"), label, message);
-    assert.doesNotMatch(result.summary, /(?<!provam que a mensagem )é golpe\b|fraude/);
+    assert.equal(result.status, "inconclusive", message);
+    assert.equal(result.title, "Mensagem com um ponto de atenção");
+    assert.match(result.evidence[0], label, message);
+    assert.match(result.summary, /sozinho, não indica golpe/);
   }
 });
 
+test("sinal crítico ou 2+ sinais independentes → high_risk", async () => {
+  const verify = createMessageVerifier(async () => ({ status: "format_valid", sources: [], evidence: [] }));
+  const senhaPix = await verify("Confirme a senha e faça o Pix de R$ 50 para concluir.");
+  assert.equal(senhaPix.status, "high_risk");
+  assert.match(senhaPix.evidence[0], /Sinal crítico: pedido de senha/);
+  const senhaEncurtado = await verify("Digite seu código em https://bit.ly/xyz");
+  assert.equal(senhaEncurtado.status, "high_risk");
+  const dois = await verify("URGENTE: seu CPF será bloqueado hoje.");
+  assert.equal(dois.status, "high_risk");
+  assert.match(dois.evidence[0], /2 sinais independentes/);
+});
+
+test("falsos positivos comuns não viram high_risk", async () => {
+  const verify = createMessageVerifier(async () => ({ status: "format_valid", sources: [], evidence: [] }));
+  for (const message of [
+    "Seu código de verificação é 482913. Não compartilhe este código com ninguém.",
+    "Esqueceu a senha? Toque em Redefinir senha no aplicativo.",
+    "Seu boleto de dezembro já está disponível no aplicativo.",
+  ]) {
+    const result = await verify(message);
+    assert.notEqual(result.status, "high_risk", message);
+  }
+});
 test("marcador explícito de IA é informado; estilo de texto não é usado", async () => {
   const verify = createMessageVerifier(async () => ({}));
   const marked = await verify("X-AI-Generated: true\nOlá, tudo bem? Te ligo amanhã.");

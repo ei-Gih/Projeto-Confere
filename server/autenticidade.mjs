@@ -28,7 +28,11 @@ const MAX_TTL_S = 300;
 const MAX_DNS_CACHE_ENTRIES = 500;
 const PKCS8_ED25519_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
 
-const SIGNATURE_REFERENCE = ["Chave pública de assinatura do Confere (Ed25519)"];
+// O link aponta para a especificação do algoritmo usado na verificação (RFC 8032).
+const SIGNATURE_REFERENCE = [
+  "Chave pública de assinatura do Confere, verificada com Ed25519 (especificação RFC 8032)",
+  "https://www.rfc-editor.org/rfc/rfc8032",
+];
 const DNS_REFERENCE = [
   "DNS público via Cloudflare DNS over HTTPS",
   "https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/",

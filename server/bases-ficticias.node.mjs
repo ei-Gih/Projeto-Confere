@@ -108,3 +108,22 @@ test("ligado, a rota usa as bases e devolve o resultado fictício com orientaç�
   assert.equal(phone.status, "high_risk");
   assert.ok(phone.nextSteps.length);
 });
+
+test("Pix fora do laboratório: o campo empresa é aceito e descartado, sem mudar o resultado", async (context) => {
+  const server = createVerificationServer(async () => ({}), async () => ({}), { labMode: false });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  context.after(() => server.close());
+  const post = (fields) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(fields)) body.set(key, value);
+    return fetch(`http://127.0.0.1:${server.address().port}/api/verify/pix`, { method: "POST", body });
+  };
+  const without = await (await post({ value: "pix@padaria-aurora.invalid", method: "colar" })).json();
+  const response = await post({ value: "pix@padaria-aurora.invalid", method: "colar", empresa: "Oficina Horizonte Fictícia" });
+  assert.equal(response.status, 200);
+  const withField = await response.json();
+  assert.equal(withField.status, without.status);
+  assert.equal(withField.demonstrative, false);
+  assert.doesNotMatch(JSON.stringify(withField), /Oficina Horizonte|cadastro de exemplo/);
+});

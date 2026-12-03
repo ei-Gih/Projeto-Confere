@@ -8,7 +8,7 @@ import { compareHost, linkInput, loadOfficialDomains } from "./links.mjs";
 import { analyzeBrCode, PIX_REFERENCE, pixKeyKind } from "./pix.mjs";
 import { registrableBrDomain } from "./rdap.mjs";
 import { FORMAT_VALID_NOTICE, source } from "./resultado.mjs";
-import { detectTextSignals, SIGNALS_REFERENCE } from "./sinais.mjs";
+import { classifyRisk, detectTextSignals, SIGNALS_REFERENCE } from "./sinais.mjs";
 import { analyzeBrazilian, DDD_REFERENCE } from "./telefone.mjs";
 
 const URL_REFERENCE = ["Padrão de URL (WHATWG) — conferência local", "https://url.spec.whatwg.org/"];
@@ -117,8 +117,13 @@ export function createMessageVerifier(lookupDomain, officialDomains = loadOffici
           ...compared.lookalikes.map(({ entry, reason }) => `parecido com ${entry.domain} (${entry.company}): ${reason}`),
           ...compared.signals,
         ].join("; ");
-        linkSignals.push({ id: "link_suspeito", label: "Link com sinais de imitação ou risco", trecho: host, advice: "Não abra o link. Digite o endereço oficial no navegador." });
+        linkSignals.push({ id: "link_suspeito", critical: true, label: "Link com sinais de imitação ou risco", trecho: host, advice: "Não abra o link. Digite o endereço oficial no navegador." });
         note(false, `Link para ${host}: ${detail}`);
+        continue;
+      }
+      if (compared.cautions.length) {
+        // Hífens, IDN/acentos ou IP isolados: registrados como cautela, não como sinal de golpe.
+        note(false, `Link para ${host}: ${compared.cautions.join(" ")}`);
         continue;
       }
       const domain = registrableBrDomain(host);
@@ -159,7 +164,8 @@ export function createMessageVerifier(lookupDomain, officialDomains = loadOffici
       ? [`A mensagem traz um marcador explícito de conteúdo gerado por IA: "${aiMarker}". Isso não indica, sozinho, golpe.`]
       : [];
     const noAiInference = "O Confere não deduz uso de inteligência artificial pelo estilo do texto; só reconhece marcadores explícitos.";
-    if (signals.length) {
+    const risk = classifyRisk(signals);
+    if (risk.level === "high") {
       return {
         type: "mensagem",
         status: "high_risk",
@@ -168,6 +174,7 @@ export function createMessageVerifier(lookupDomain, officialDomains = loadOffici
         title: "Mensagem com sinais comuns em golpes",
         summary: `O Confere encontrou ${signals.length} sinal(is) comuns em tentativas de golpe. Os sinais não provam que a mensagem é golpe, mas pedem cautela.`,
         evidence: [
+          `Critério: ${risk.reason}`,
           ...signals.map((item) => `Sinal: ${item.label}${item.trecho ? ` (trecho: "${item.trecho}")` : ""}.`),
           ...aiNote,
           ...evidence,
@@ -179,6 +186,30 @@ export function createMessageVerifier(lookupDomain, officialDomains = loadOffici
           "O texto não foi gravado nem enviado a serviços externos; apenas domínios .br extraídos podem ser consultados no RDAP do Registro.br.",
         ],
         recommendations: [...new Set(signals.map((item) => item.advice))],
+      };
+    }
+    if (risk.level === "caution") {
+      const [only] = signals;
+      return {
+        type: "mensagem",
+        status: "inconclusive",
+        analyzedAt: new Date().toISOString(),
+        demonstrative: false,
+        title: "Mensagem com um ponto de atenção",
+        summary: `O Confere encontrou um sinal isolado (${only.label.toLowerCase()}). Ele também aparece em mensagens legítimas e, sozinho, não indica golpe.`,
+        evidence: [
+          `Ponto de atenção: ${only.label}${only.trecho ? ` (trecho: "${only.trecho}")` : ""}.`,
+          `Critério: ${risk.reason}`,
+          ...aiNote,
+          ...evidence,
+        ],
+        sources: [source(...SIGNALS_REFERENCE), ...sources.values()],
+        limitations: [
+          "Os sinais são reconhecidos por palavras e padrões do texto; o Confere não avalia a intenção de quem enviou.",
+          noAiInference,
+          "O texto não foi gravado nem enviado a serviços externos; apenas domínios .br extraídos podem ser consultados no RDAP do Registro.br.",
+        ],
+        recommendations: [only.advice],
       };
     }
     return {

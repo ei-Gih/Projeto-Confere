@@ -233,7 +233,7 @@ main:focus {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.13em;
-  color: var(--accent);
+  color: #0f6b55; /* contraste >= 4.5:1 sobre o fundo claro */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -415,7 +415,7 @@ main:focus {
 input:not([type="checkbox"]),
 textarea,
 select {
-  border: 1px solid #bfcec4;
+  border: 1px solid #76897f;
   background: #fff;
   color: #182521;
   border-radius: 9px;
@@ -430,7 +430,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #78877e;
+  color: #56685e;
   font-size: 0.9rem;
 }
 textarea {
@@ -1202,9 +1202,6 @@ input.sr-only {
   .principles-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .flow-outcomes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .result-body {
     padding: 32px;
   }
@@ -1234,6 +1231,18 @@ input.sr-only {
   }
   .home {
     max-width: 1000px;
+  }
+  .flow-outcomes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .flow-outcomes > .outcome {
+    grid-column: span 2;
+  }
+  .flow-outcomes > .outcome:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .flow-outcomes > .outcome:nth-child(5) {
+    grid-column: 4 / span 2;
   }
   .verification-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1320,4 +1329,19 @@ input.sr-only {
   .verification-card:hover {
     transform: none;
   }
+}
+
+/* Aviso de consulta indisponível: texto legível, sem cor de alerta. */
+.unavailable-panel {
+  border: 1px solid var(--border);
+  border-left: 4px solid #52665c;
+  background: #f7f8f7;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  color: #22302a;
+  font-size: 0.9rem;
+}
+.unavailable-panel p {
+  margin: 6px 0 0;
 }

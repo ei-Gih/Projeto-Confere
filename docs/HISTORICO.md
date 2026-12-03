@@ -1,5 +1,35 @@
 # Histórico documental do Confere
 
+## 2026-12-03 - aplicação 0.2.2 - revisão documental 14
+
+- Incluídas duas capturas reais da página inicial e da explicação dos cinco resultados no README.
+- Revisado o aviso do formulário de link para explicar a lista local de exemplos, a avaliação de sinais de imitação e o alcance restrito do RDAP.
+- Atualizada a documentação com a avaliação independente de 72/100 após a revisão 13 e a verificação final em 390, 768 e 1280 px.
+- Validação: `npm test` 77/77; `npm run test:api` 129/129; TypeScript/build aprovados. `npm run demo:lab` conferido em HTTP; serviços parados e caches temporários removidos.
+
+## 2026-12-03 - aplicação 0.2.2 - revisão documental 13
+
+- Ajustado o breakpoint do painel de cinco resultados: desktop exibe três cards e dois centralizados; telas menores mantêm uma coluna.
+- A documentação registra a checagem visual, a fonte DataSenado e os limites ainda pendentes, sem atribuir eficácia ao produto.
+- Validação: Vitest 77/77, API 129/129, TypeScript e build aprovados; modo laboratório respondeu HTTP 200 no site e HTTP 405 (método esperado) na rota POST-only da API. Serviços desligados.
+- Avaliação independente: 72/100, com aumento de 3 pontos sobre 69/100.
+
+## 2026-12-03 - aplicação 0.2.2 - revisão documental 12
+
+- README reescrito para corresponder ao estado real das sete modalidades, aos comandos e às limitações; incluída a fonte DataSenado de 2024 com ressalva de que o dado não mede a eficácia do produto.
+- Roteiro de pitch atualizado com a fonte, CNPJ real quando disponível e mensagem de exemplo controlado pelo motor real; corrigidas as fronteiras entre laboratório, demonstração e consulta real.
+- Corrigidas descrições de modalidade e casos manuais de laboratório; a página Como funciona agora identifica Documento e busca por nome como indisponíveis.
+- Layout dos cinco resultados centralizado em desktop. Corrigidos textos do campo Pix e o comando demo:lab agora aguarda resposta HTTP da API e do site.
+- Validação em 03/12/2026: `npm test` 77/77, `npm run test:api` 129/129, TypeScript e build aprovados; demo real iniciada e conferida por HTTP (`API 405` para GET em rota POST-only; site 200), com serviços encerrados depois.
+- Avaliação independente após a revisão 11: 69/100 (Impacto 14, Criatividade 13, Validação 15, Relevância 15, Apresentação 12). A revisão 12 implementou correções de apresentação e texto; as revisões 13 e 14 elevaram a avaliação para 72/100.
+
+## 2026-12-03 - aplicação 0.2.2 - revisão documental 11
+
+- Calibração de falsos positivos: na mensagem, alto risco só com sinal crítico ou 2 ou mais sinais; no link, hífens, acentos ou IP isolados viram inconclusivo.
+- Conferência de links com lista local de EXEMPLO de domínios (nunca gera verificado), comparação do nome da empresa com o cadastro e sinais de golpe em mensagens.
+- verified passa a exigir fonte com link e data. O campo empresa do Pix fica restrito ao laboratório. Bases fictícias e 28 cenários simulados no laboratório.
+- Aprovados o build, 77 testes de aplicação e 129 do backend, todos aprovados.
+
 ## 2026-12-01 - aplicação 0.2.2 - revisão documental 10
 
 - Novo status irregular_source para CNPJ com situação nula, suspensa, inapta ou baixada na BrasilAPI, com limitação explícita de que a situação cadastral não comprova intenção de fraude. Caso real E07 no laboratório.

@@ -10,6 +10,19 @@ Este laboratório testa o Confere com dados **fictícios**. Cada caso diz o que 
 - Só o positivo de CNPJ vale com fonte real. O caso `E01` usa um CNPJ público real, rotulado como PÚBLICO REAL, só para testar a fonte.
 - Não use dados reais de pessoas ou empresas nos testes.
 
+## Atalho: um comando só (recomendado)
+
+Na pasta do projeto, rode:
+
+```
+npm run demo:lab
+```
+
+Ele sobe a API (porta 8787) e o site (porta 5173) já com as variáveis do laboratório, e mostra a URL do painel: `http://127.0.0.1:5173/laboratorio`. Para encerrar, aperte `Ctrl+C` no terminal.
+
+- Se aparecer "porta ocupada", feche o programa que usa a porta 8787 ou 5173 e rode de novo. O comando **não encerra** processos de outras pessoas e não inicia nada nesse caso.
+- Os passos abaixo mostram a mesma coisa em partes, caso você precise de controle separado.
+
 ## Passo 1: subir a API
 
 Abra um terminal na pasta do projeto e rode:
@@ -157,7 +170,7 @@ Antes de começar, suba a API e o site como nos Passos 1 e 2, com as variáveis 
 | Links (1) | nenhuma | nenhuma |
 | Mensagens (2) | nenhuma | nenhuma |
 | Empresa fictícia (3) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` |
-| Pix fictício (4) | `CONFERE_LAB=1` | não precisa (só pelo terminal) |
+| Pix fictício (4) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` (mostra o campo de empresa) |
 | Telefone fictício (5) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` |
 | Painel (6) | `CONFERE_LAB=1` | `VITE_CONFERE_LAB=1` |
 
@@ -167,13 +180,13 @@ Abra **Site ou link**, cole cada endereço e clique em **Verificar agora**.
 
 | Digite | Deve aparecer | NÃO deve aparecer |
 |---|---|---|
-| `https://www.correios.com.br` | "Domínio da lista de domínios oficiais" e "pertence a correios.com.br" | um selo de "seguro" ou "golpe" |
-| `https://www.bb.com.br` | "Domínio da lista de domínios oficiais" (Banco do Brasil) | — |
-| `https://www.caixa.gov.br` | "Domínio da lista de domínios oficiais" (Caixa) | — |
-| `https://www.nubank.com.br` | "Domínio da lista de domínios oficiais" (Nubank) | — |
-| `https://www.gov.br` | "Domínio da lista de domínios oficiais" (Governo Federal) | — |
-| `https://www.mercadolivre.com.br/ofertas` | "Domínio da lista de domínios oficiais" (Mercado Livre) | — |
-| `https://mercado-livre-ofertas.example` (**parecido**) | "Endereço com sinais de imitação ou risco" e a lista de sinais | "Domínio da lista de domínios oficiais" |
+| `https://www.correios.com.br` | "Domínio consta na lista de exemplo" e "pertence a correios.com.br" | um selo de "seguro" ou "golpe" |
+| `https://www.bb.com.br` | "Domínio consta na lista de exemplo" (Banco do Brasil) | — |
+| `https://www.caixa.gov.br` | "Domínio consta na lista de exemplo" (Caixa) | — |
+| `https://www.nubank.com.br` | "Domínio consta na lista de exemplo" (Nubank) | — |
+| `https://www.gov.br` | "Domínio consta na lista de exemplo" (Governo Federal) | — |
+| `https://www.mercadolivre.com.br/ofertas` | "Domínio consta na lista de exemplo" (Mercado Livre) | — |
+| `https://mercado-livre-ofertas.example` (**parecido**) | "Endereço com sinais de imitação ou risco" e a lista de sinais | "Domínio consta na lista de exemplo" |
 
 **Link com credenciais** (usuário e senha no endereço): digite `https://usuario:senhateste@www.mercadolivre.com.br`. No navegador, o formulário **recusa antes do envio**: "Informe um endereço http ou https válido, sem credenciais." Esse é o comportamento da tela. O resultado de alto risco vem da API, e você o vê pelo terminal (casos `L04` e `L08` do `executar.mjs`), que devolvem "Endereço com sinais de imitação ou risco". Não use credenciais reais.
 
@@ -200,7 +213,7 @@ Use as variáveis da tabela. Abra **Empresa**, escolha **CNPJ** e digite:
 - `XX.XXX.XXX/0001-11`: deve aparecer "Exemplo fictício — cadastro ativo na base". NÃO deve aparecer "Verificado com fonte" com uma fonte real (Receita ou BrasilAPI).
 - `XX.XXX.XXX/0001-12`: deve aparecer "Exemplo fictício — situação irregular na fonte" e "suspenso". NÃO deve aparecer "ativo".
 
-**Campo de nome:** hoje o formulário do navegador **não tem campo de nome** no modo CNPJ. Só existe o campo de CNPJ. A comparação de nome, com divergência ou coincidência, **é testada pelo terminal**, com os casos `F06` e `F07`:
+**Campo de nome:** no modo CNPJ aparece o campo **"Nome informado (opcional)"**, em qualquer modo do site (com ou sem laboratório). Digite o CNPJ no campo CNPJ e o nome no campo opcional. Os casos abaixo também podem ser rodados pelo terminal, com `F06` e `F07`:
 
 ```
 node --experimental-strip-types laboratorio/executar.mjs --modalidade=empresa
@@ -213,7 +226,7 @@ node --experimental-strip-types laboratorio/executar.mjs --modalidade=empresa
 
 Abra **Pix ou QR Code**, escolha **Copia e cola** e digite a chave `pagamentos@oficina-horizonte.invalid`.
 
-- Hoje o formulário **não tem campo de empresa** para o Pix. Só aparece o campo da chave. A comparação com a empresa que deveria receber **é testada pelo terminal**, com os casos `X05` e `X06`:
+- Com `VITE_CONFERE_LAB=1`, aparece o campo **"Empresa que deveria receber (opcional)"** ao lado da chave. Fora do laboratório, o Pix não mostra esse campo. Os casos `X05` e `X06` também rodam pelo terminal:
 
 ```
 node --experimental-strip-types laboratorio/executar.mjs --modalidade=pix
@@ -245,7 +258,7 @@ Sem `CONFERE_LAB=1` no servidor, `/laboratorio` responde **404**.
 
 ## O que não é testado aqui
 
-- Documento real: a API não tem rota de documento. No navegador, o resultado é demonstrativo.
-- Busca de empresa por nome: não existe. O campo de nome só compara com um CNPJ informado, e na tela ele ainda não aparece.
+- Documento real: a API não tem rota de documento; a tela informa que a consulta está indisponível e bloqueia o envio. O arquivo é validado localmente por tipo e tamanho, sem análise de conteúdo.
+- Busca de empresa por nome: não existe. O campo de nome só compara com um CNPJ informado, nunca faz busca.
 - Câmera e QR Code: dependem do aparelho e da permissão do navegador.
-- Reputação real de links e de mensagens: a lista de domínios oficiais é de exemplo, e a análise de sinais é por regras de texto. Não é consulta de reputação.
+- Reputação real de links e de mensagens: a lista local de domínios é apenas uma lista de exemplos; a análise de mensagens usa regras de texto. Não é consulta de reputação.

@@ -1,6 +1,6 @@
 {
-  "revision": "10",
-  "date": "2026-12-01",
+  "revision": "14",
+  "date": "2026-12-03",
   "timezone": "America/Sao_Paulo",
   "title": "Documentação do projeto e continuidade entre IAs",
   "pages": [
@@ -11,13 +11,14 @@
           "heading": "Identidade",
           "paragraphs": [
             "Confere é uma plataforma pública de segurança digital de autoria de Gisele. Slogan: Antes de confiar, confirme. Frase complementar: Sua segurança começa antes do clique.",
-            "Objetivo: ajudar pessoas de diferentes idades e níveis de conhecimento a avaliar informações antes de clicar, pagar ou compartilhar dados."
+            "Objetivo: ajudar pessoas de diferentes idades e níveis de conhecimento a avaliar informações antes de clicar, pagar ou compartilhar dados.",
+            "Contexto: pesquisa nacional DataSenado (2024) registrou que 24% das pessoas com 16 anos ou mais relataram perda financeira por crime digital nos 12 meses anteriores. Fonte oficial: https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado. Não é métrica de eficácia do produto."
           ]
         },
         {
           "heading": "Situação desta entrega",
           "paragraphs": [
-            "Aplicação 0.2.0 com backend local. Sem VITE_API_BASE_URL, todas as verificações ficam no modo demonstrativo. Com a API configurada: Empresa por CNPJ consulta a BrasilAPI; Site ou link consulta o RDAP do Registro.br (só .br); Pix, telefone e mensagem são conferidos localmente no servidor; Autenticidade verifica códigos assinados pelo Confere e publicações SPF, DMARC e DKIM via DNS sobre HTTPS. Busca de empresa por nome e documento continuam demonstrativas.",
+            "Aplicação 0.2.2 com backend local. Sem VITE_API_BASE_URL, exemplos demonstrativos não analisam o conteúdo enviado; documento e busca somente por nome ficam indisponíveis. Com a API: Empresa por CNPJ consulta a BrasilAPI e compara o nome opcional; Site ou link compara o endereço com uma lista local de exemplos e consulta o RDAP (só .br); Pix, telefone e mensagem são conferidos no servidor, com sinais de golpe calibrados na mensagem; Autenticidade verifica códigos assinados pelo Confere e SPF, DMARC e DKIM via DNS sobre HTTPS.",
             "Status possíveis: verified, format_valid, inconclusive, high_risk e irregular_source (situação cadastral irregular informada pela fonte; não é veredito de fraude). Checagens só de formato nunca usam verified. O modo laboratório (CONFERE_LAB=1) gera um exemplo fictício de alto risco só para apresentações. Produção não foi homologada."
           ]
         },
@@ -75,7 +76,7 @@
               ],
               [
                 "/verificar/empresa",
-                "Consulta por CNPJ quando habilitada. Busca por nome demonstrativa."
+                "Consulta por CNPJ quando habilitada, com comparação opcional de nome. Busca somente por nome indisponível."
               ],
               [
                 "/verificar/autenticidade",
@@ -171,6 +172,10 @@
                 "Tokens visuais, CSS responsivo e favicon."
               ],
               [
+                "docs/imagens/",
+                "Capturas reais da página inicial e dos cinco resultados, usadas no README."
+              ],
+              [
                 "server/",
                 "index.mjs (rotas), brasilapi, rdap, pix, telefone, mensagem, autenticidade, orientacao (nextSteps e alertSignals), resultado (texto fixo, fontes e evidência obrigatória) e testes *.node.mjs."
               ]
@@ -193,7 +198,7 @@
           "heading": "Configuração e requisição",
           "paragraphs": [
             "VITE_API_BASE_URL vazio mantém as demonstrações locais; para a API, use /api com o proxy do Vite e o servidor em 127.0.0.1:8787. Variáveis VITE_* são públicas.",
-            "Rotas POST multipart (value e method): /api/verify/empresa (cnpj), /link (url ou colar), /pix (colar, camera, imagem), /telefone (+55, +351, +1 ou +54), /mensagem (colar, até 10.000 caracteres) e /autenticidade (colar). Arquivos são rejeitados. O cliente usa credentials: omit e timeout de 20 s.",
+            "Rotas POST multipart (value e method): /api/verify/empresa (cnpj; campo opcional nome), /link (url ou colar), /pix (colar, camera, imagem), /telefone (+55, +351, +1 ou +54), /mensagem (colar, até 10.000 caracteres) e /autenticidade (colar). O campo empresa do Pix só tem efeito no laboratório e é descartado fora dele. Arquivos são rejeitados. O cliente usa credentials: omit e timeout de 20 s.",
             "A BrasilAPI recebe só o CNPJ normalizado, com User-Agent fixo do Confere, prazo de 5 s, resposta até 256 KiB e cache de 60 s. O servidor aceita 30 requisições por minuto e corpos de até 4 KiB (48 KiB na mensagem)."
           ]
         },
@@ -252,7 +257,7 @@
           "heading": "Dados de empresa e validação",
           "paragraphs": [
             "O backend devolve só CNPJ, razão social, nome fantasia, situação cadastral e abertura; officialChannels não é preenchido.",
-            "Status conclusivo exige evidência e fonte com data; sem isso, servidor e cliente rebaixam para inconclusive. Cadastro ativo só gera verified para CNPJ numérico; situação 1, 3, 4 ou 8 gera irregular_source; alfanumérico e não localizado geram inconclusive (seção 6). Falha de serviço retorna 502."
+            "Status conclusivo exige evidência e fonte datada; verified exige também o link https da fonte. Sem isso, servidor e cliente rebaixam para inconclusive. CNPJ numérico ativo gera verified; nome informado divergente gera inconclusive; situação 1, 3, 4 ou 8 gera irregular_source; alfanumérico e não localizado geram inconclusive. Falha de serviço retorna 502."
           ]
         }
       ]
@@ -298,10 +303,10 @@
       "title": "6. Link, novos status e laboratório",
       "sections": [
         {
-          "heading": "Link (server/rdap.mjs)",
+          "heading": "Link (server/links.mjs e server/rdap.mjs)",
           "paragraphs": [
-            "O backend extrai o host e rejeita credenciais, IP literal, host sem ponto e esquemas diferentes de http/https (HTTP 400). Só o domínio registrável .br vai ao RDAP: destino fixo https://rdap.registro.br/domain/{dominio}, redirect error, 5 segundos, 256 KiB, Accept application/rdap+json e User-Agent fixo. Cache de 60 segundos por domínio, espaçamento mínimo de 1 segundo e 429 com fila acima de 4 segundos. A lista de categorias .br é parcial.",
-            "Resultado: domínio .br encontrado sem sinal de atenção gera format_valid, com o aviso de que o domínio está registrado, mas isso não prova que o conteúdo é legítimo. Registro com menos de 30 dias, expirado, com status EPP restritivo ou sem data, e o 404, geram inconclusive. Fora de .br, sem punycode, gera format_valid sem consultar fonte. Falha da fonte retorna 502. Dados do titular são ignorados."
+            "O endereço é comparado, sem serviço externo, com server/dominios-oficiais.json, uma lista de EXEMPLO (versão 1) que não é a lista oficial das empresas. Imitação de marca (mesmo nome com outra terminação, caracteres semelhantes, distância de edição curta, marca ou domínio oficial embutido) ou usuário e senha na URL geram high_risk, com a comparação explicada. Hífens, IDN ou acentos e IP isolados geram inconclusive, com cautela.",
+            "Domínio igual ou subdomínio da lista gera format_valid (\"Domínio consta na lista de exemplo\"), nunca verified. Fora da lista e sem sinal, só o domínio .br vai ao RDAP (destino fixo, 5 s, 256 KiB, cache de 60 s, espaçamento de 1 s): registrado sem sinal de atenção gera format_valid; recente, expirado, restrito ou 404 geram inconclusive; falha gera 502."
           ]
         },
         {
@@ -320,7 +325,7 @@
         {
           "heading": "Modo laboratório (só apresentação)",
           "paragraphs": [
-            "Ligado só com CONFERE_LAB=1 e nunca com NODE_ENV=production. Com ele, em Pix, mensagem ou link, um valor que contenha laboratorio-fictio@exemplo.invalid retorna high_risk \"Exemplo fictício de alto risco\", com demonstrative true, sem fonte e sem consultar serviços (server/laboratorio.mjs). Desligado, o identificador é texto comum. Não há caso de laboratório para CNPJ, telefone ou autenticidade."
+            "Ligado só com CONFERE_LAB=1 e nunca com NODE_ENV=production. Com ele: o identificador laboratorio-fictio@exemplo.invalid gera high_risk fictício em Pix, mensagem ou link; bases fictícias em laboratorio/dados respondem a CNPJ XX, chave Pix .invalid e telefone com DDD 00; e GET /api/laboratorio/cenarios e POST /api/laboratorio/cenario servem 28 cenários simulados. Tudo com demonstrative true e aviso de exemplo fictício. Desligado, nada disso é usado."
           ]
         }
       ]
@@ -331,34 +336,32 @@
         {
           "heading": "Pix e telefone (locais)",
           "paragraphs": [
-            "server/pix.mjs: TLV EMV, tamanhos, CRC-16/CCITT-FALSE (0x1021, init 0xFFFF, até 6304), conta br.gov.bcb.pix, moeda 986, país BR, valor e formato da chave. Não confirma titular nem chave ativa.",
-            "server/telefone.mjs: E.164, DDD vigente, celular e fixo pelo formato e números não geográficos. Lista de 67 DDDs do arquivo oficial pgcn.zip da Anatel de 23/11/2026, obtido em 30/11/2026 e conferido por script. Fora do Brasil, só o tamanho E.164."
+            "server/pix.mjs: TLV EMV, tamanhos, CRC-16/CCITT-FALSE até 6304, conta br.gov.bcb.pix, moeda, país, valor e formato da chave; não confirma titular nem chave ativa. server/telefone.mjs: E.164, DDD vigente pela lista oficial da Anatel de 23/11/2026, celular, fixo e não geográficos; fora do Brasil, só o tamanho."
           ]
         },
         {
           "heading": "Mensagem (server/mensagem.mjs)",
           "paragraphs": [
-            "Extrai links, códigos e chaves Pix, e-mails, CPFs (mascarados) e telefones, e aplica as checagens acima. Consulta o RDAP para no máximo 3 domínios .br. O texto não é enviado a serviços externos. É format_valid só quando há itens e todos passam."
+            "Extrai links, códigos e chaves Pix, e-mails, CPFs (mascarados) e telefones e aplica as checagens das outras modalidades. Procura sinais no texto (server/sinais.mjs): urgência, pedido de senha ou código (só com verbo de pedido e sem negação), pagamento para liberar conta, ameaça de bloqueio, link encurtado, pedido de Pix ou boleto e link que imita marca. high_risk só com sinal crítico (link imitador ou com credencial; senha ou código junto com pagamento ou link encurtado) ou com 2+ sinais independentes; um sinal isolado gera inconclusive com cautela; sem sinais, format_valid ou inconclusive. IA só por marcador explícito. O texto não é gravado nem enviado a serviços externos."
           ]
         },
         {
           "heading": "Autenticidade (server/autenticidade.mjs)",
           "paragraphs": [
-            "Código CNF1.<payload>.<assinatura Ed25519>, com payload {v, k, t, iat, id}. Assinatura válida gera verified só para a emissão pelo Confere; assinatura inválida gera high_risk; chave desconhecida, estrutura inválida ou data futura geram inconclusive. Sem chave pública, 503. Chaves só em variáveis de ambiente (CONFERE_SIGNING_PUBLIC_KEY, CONFERE_SIGNING_PRIVATE_KEY, CONFERE_ISSUER_TOKEN); como gerar e guardar está no VALIDACAO.md.",
-            "Emissão em POST /api/issue/autenticidade: desativada sem chave e token, exige Bearer token, recusa Origin e não passa pelo proxy do Vite. DNS via https://cloudflare-dns.com/dns-query (application/dns-json, 5 s, 64 KiB, cache pelo TTL). SPF -all, DMARC quarantine ou reject e DKIM no seletor informado geram verified só para a origem do domínio, com a ressalva de que não provam a legitimidade de uma mensagem.",
-            "Chave real gerada localmente em 30/11/2026 com node:crypto, com autorização da usuária. Chave pública (CONFERE_SIGNING_PUBLIC_KEY): 6vziM6HsUOT2GRsY-1SUwUudHsKjC0sQ6PeAbPKMobI; identificador k = efb0a91acc730ea1. A chave privada e o token ficam em um arquivo de ambiente fora do repositório, com acesso restrito ao usuário, e nunca aparecem em código, git, PDF ou mensagens."
+            "Código CNF1.<payload>.<assinatura Ed25519>, payload {v, k, t, iat, id}. Assinatura válida gera verified só para a emissão pelo Confere (fonte: chave pública e RFC 8032); inválida gera high_risk; chave desconhecida, estrutura inválida ou data futura geram inconclusive; sem chave pública, 503. Chaves só em variáveis de ambiente; chave pública 6vziM6HsUOT2GRsY-1SUwUudHsKjC0sQ6PeAbPKMobI, k = efb0a91acc730ea1. Emissão em POST /api/issue/autenticidade, só com Bearer token, sem Origin nem Sec-Fetch-Site.",
+            "SPF, DMARC e DKIM via https://cloudflare-dns.com/dns-query (5 s, 64 KiB, cache pelo TTL, até 500 entradas). SPF -all, DMARC quarantine ou reject e DKIM no seletor geram verified só para a origem do domínio, sem provar a legitimidade de uma mensagem."
           ]
         },
         {
           "heading": "Orientação: nextSteps e alertSignals",
           "paragraphs": [
-            "Campos opcionais do resultado: nextSteps (até 3 textos) e alertSignals (até 4 itens { text, source { name, url, checkedAt } }). São orientação, nunca veredito, e não alteram o status. O backend os acrescenta por modalidade (pix, link, mensagem, telefone, empresa e autenticidade; documento não recebe). Os textos resumem a página Segurança no Pix do Banco Central e os fascículos Golpes: Evite Fraudes e Golpes: Não se Deixe Enganar, da Polícia Federal com o CERT.br, lidos em 30/11/2026 (server/orientacao.mjs). O isResult valida os dois campos."
+            "Campos opcionais nextSteps (até 3) e alertSignals (até 4, com fonte e data): orientação, nunca veredito, sem alterar o status. Resumem a página Segurança no Pix do Banco Central e dois fascículos da Polícia Federal com o CERT.br, lidos em 30/11/2026 (server/orientacao.mjs)."
           ]
         },
         {
           "heading": "Documento (fase 5, planejada)",
           "paragraphs": [
-            "Ainda não implementada; o upload continua demonstrativo. Escopo a definir com a usuária antes de qualquer integração."
+            "Ainda não implementada. A interface informa que a consulta está indisponível e bloqueia o envio. O navegador valida tipo e tamanho; o conteúdo não é analisado. Escopo a definir antes de qualquer integração."
           ]
         }
       ]
@@ -369,18 +372,18 @@
         {
           "heading": "Evidências da entrega do MVP",
           "paragraphs": [
-            "Revisão 10: npm test 52/52, npm run test:api 90/90 (CNPJ 17, RDAP 19, Pix 11, telefone 9, mensagem 7, autenticidade 11, orientação 4, auditoria 7, laboratório 5) e build aprovados. Servidor: status conclusivo exige evidência e fonte datada; emissão com limite antes do token, sem Origin nem Sec-Fetch-Site; cache de DNS limitado. Checagens reais únicas pelo backend local: CNPJ ativo (verified), CNPJ baixado E07 (irregular_source), RDAP, mensagem com link .br, DoH e código assinado com a chave real (verified).",
+            "Revisões 12–14: Vitest 77/77; API 129/129; TypeScript e build aprovados. A demo respondeu HTTP 200 no site e 405 esperado (método) na API. Auditoria independente: 69/100 após revisão 11; 72/100 após a revisão 13.",
             "Achado no navegador: o CNPJ alfanumérico de teste 00000000E08G12 voltava como verified, com os dados do Banco do Brasil, cujo cadastro real é numérico. Desde a revisão 04, CNPJ alfanumérico sempre resulta em inconclusivo. A correção ainda não foi reconferida no navegador.",
-            "Na entrega anterior, todas as rotas foram visitadas. Foram conferidos o fluxo demonstrativo de link e o menu mobile. O ajuste de rolagem horizontal no upload ainda precisa de reconferência visual."
+            "Checagem visual em 390, 768 e 1280 px sem sobreposição ou rolagem horizontal nas telas revisadas. Desktop: três resultados na primeira linha e dois centralizados; tablets abaixo de 900 px usam uma coluna. Capturas da página inicial e dos resultados estão no README. Documento e Empresa por nome foram medidos em 1280 px, sem captura. Figma, câmera/QR em hardware e teste humano seguem pendentes."
           ]
         },
         {
           "heading": "Pendências explícitas",
           "bullets": [
-            "Comparar todas as telas com o Figma quando houver acesso.",
+            "Comparar todas as telas com o Figma quando houver acesso; capturar Documento e Empresa por nome em 1280 px.",
             "Concluir teste de seleção, remoção e substituição de arquivos, arrastar/soltar e QR Code por imagem; a ferramenta de navegador perdeu a sessão durante essa etapa.",
             "Testar câmera real, negativa de permissão, leitura, confirmação, cancelamento, troca de aba e encerramento do acesso ao sair.",
-            "Revisar todas as telas em cada breakpoint, teclado, foco e contraste; conferir o ajuste de overflow no upload.",
+            "Validar em hardware a câmera e a leitura de QR por imagem; testar foco e contraste nas telas restantes.",
             "Homologar as integrações em produção e o modo código da autenticidade no navegador. Se uma fonte responder 403, manter o erro de serviço sem contornar. Pesquisar e aprovar fontes antes de novas modalidades, incluindo a fase 5 (documento)."
           ]
         },
@@ -429,5 +432,5 @@
       ]
     }
   ],
-  "state": "MVP de apresentação com backend local: CNPJ (inclui situação irregular), link, Pix, telefone, mensagem e autenticidade; modo laboratório fictício; documento planejado"
+  "state": "MVP de apresentação com backend local: CNPJ (situação e nome), link (lista de exemplo e RDAP), Pix, telefone, mensagem (sinais calibrados) e autenticidade; laboratório fictício; documento planejado"
 }

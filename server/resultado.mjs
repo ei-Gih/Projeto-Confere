@@ -19,10 +19,14 @@ export function enforceEvidence(result) {
   const evidenceOk =
     Array.isArray(result.evidence) &&
     result.evidence.some((item) => typeof item === "string" && item.trim());
+  // "verified" exige também o link da fonte; os demais status, nome e data.
+  const needsUrl = result.status === "verified";
   const sourceOk =
     Array.isArray(result.sources) &&
     result.sources.some(
-      (item) => item && typeof item.name === "string" && item.name.trim() && hasDate(item.checkedAt),
+      (item) =>
+        item && typeof item.name === "string" && item.name.trim() && hasDate(item.checkedAt) &&
+        (!needsUrl || (typeof item.url === "string" && /^https:\/\//.test(item.url))),
     );
   if (evidenceOk && sourceOk) return result;
   return {
