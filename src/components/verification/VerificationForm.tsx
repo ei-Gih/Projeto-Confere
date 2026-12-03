@@ -130,7 +130,9 @@ export function VerificationForm({ type }: { type: VerificationType }) {
             <p>{definition.description}</p>
           </div>
           {loading ? (
-            <LoadingAnalysis demonstrative={!usesRealVerification(type, method)} />
+            <LoadingAnalysis
+              demonstrative={!usesRealVerification(type, method)}
+            />
           ) : (
             <form
               noValidate
@@ -399,15 +401,15 @@ export function VerificationForm({ type }: { type: VerificationType }) {
               ) : (
                 <p className="demo-note">
                   {type === "link"
-                    ? "O servidor compara o endereço com uma lista local de exemplos e avalia sinais de imitação. Para domínios .br, também consulta o RDAP do Registro.br; isso mostra dados de registro, não reputação."
+                    ? "O servidor compara o endereço com uma lista de exemplos e procura sinais de imitação. Para sites terminados em .br, consulta dados públicos do Registro.br. Isso não confirma que o site seja seguro."
                     : type === "pix"
                       ? "O servidor do Confere confere só o formato do código Pix, sem consultar bancos. Não confirma o recebedor."
                       : type === "telefone"
                         ? "O servidor do Confere confere só o formato e o DDD, pela lista pública da Anatel, sem consultar operadoras."
                         : type === "mensagem"
-                          ? "O texto é analisado no servidor do Confere e não é repassado a outros serviços. Só domínios .br encontrados são consultados no Registro.br."
+                          ? "O texto é analisado no servidor do Confere e não é repassado a outros serviços. Só sites terminados em .br são consultados no Registro.br."
                           : type === "autenticidade"
-                            ? "Códigos do Confere são conferidos pela assinatura digital no servidor. Para domínio ou e-mail, só o domínio é consultado no DNS público (Cloudflare)."
+                            ? "Códigos do Confere são conferidos pela assinatura digital no servidor. Para sites ou e-mails, consultamos registros públicos de segurança do endereço."
                             : "O CNPJ será enviado à BrasilAPI para consulta cadastral."}
                 </p>
               )}

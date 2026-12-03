@@ -1,5 +1,13 @@
 # Validação da entrega
 
+## Experiência simplificada (revisão 16)
+
+- Implementada dica interativa na inicial, painel de boas práticas e recomendação. O layout usa laterais em telas largas e empilha os painéis em telas menores.
+- Slogan alterado para “Antes de confiar, confere.”. A página inicial e os resultados usam frases mais simples e explicam que a decisão é da pessoa.
+- Resultado reorganizado em dois cards: itens encontrados e limites que permanecem. Verde só é usado quando há evidência e fonte completa; cautela usa laranja e alto risco vermelho.
+- Sinais e próximos passos são específicos por modalidade. As orientações gerais ficam identificadas como dicas e não como sinais detectados.
+- TypeScript e build de produção aprovados. Os testes automatizados e a inspeção visual do navegador não foram executados nesta revisão. As capturas do README são da revisão 14 e ainda não mostram os novos painéis.
+
 ## Consulta de CNPJ
 
 - Build de produção e checagem TypeScript aprovados. `npm test`: 31 casos aprovados. `npm run test:api`: 11 casos aprovados com fonte simulada, incluindo o cabeçalho `User-Agent` enviado, sem acesso à rede.

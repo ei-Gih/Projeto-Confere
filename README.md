@@ -1,6 +1,6 @@
 # Confere
 
-**Antes de confiar, confirme.** O Confere reúne verificações de segurança digital e explica o que foi conferido, quais evidências apareceram e onde a análise termina.
+**Antes de confiar, confere.** Uma ajuda clara para você entender os sinais antes de clicar, pagar ou compartilhar dados. O Confere explica o que foi conferido e o que ainda não dá para confirmar; a decisão é sua.
 
 ## Por que existe
 
@@ -12,19 +12,19 @@ O produto é um MVP de apresentação, de autoria de Gisele. Não substitui banc
 
 ![Página inicial do Confere](docs/imagens/confere-inicio.png)
 
-*Página inicial do produto em execução local.*
+_Página inicial do produto em execução local._
 
 ![Cinco possibilidades de resultado no Confere](docs/imagens/confere-resultados.png)
 
-*Como funciona: cinco resultados possíveis e seus limites.*
+_Como funciona: cinco resultados possíveis e seus limites._
 
 ## O que funciona com a API local
 
 - **Empresa:** consulta CNPJ numérico na BrasilAPI e pode comparar o nome informado com o cadastro. A busca apenas por nome não está disponível.
-- **Link:** compara com uma pequena lista local de exemplos e consulta RDAP do Registro.br apenas para domínios `.br`. Não é serviço de reputação.
+- **Link:** compara o endereço do site com exemplos locais e consulta dados públicos do Registro.br apenas para sites terminados em `.br`. Isso não mede a reputação do site.
 - **Pix:** valida formato de chave e BR Code localmente. Não consulta titular, bancos ou DICT.
 - **Telefone:** valida formato e DDD com lista pública da Anatel. Não consulta operadora nem titular.
-- **Mensagem:** extrai itens e avalia sinais por regras locais; pode consultar RDAP para até três domínios `.br`. O texto não é enviado a serviço externo.
+- **Mensagem:** encontra links, chaves Pix, telefones e outros itens; pode consultar dados públicos do Registro.br para até três sites `.br`. O texto não é enviado a outro serviço.
 - **Autenticidade:** verifica códigos assinados pelo Confere e registros DNS SPF, DMARC e DKIM. A confirmação de código depende de chave pública configurada.
 - **Documento:** valida tipo e tamanho do arquivo; não lê nem analisa o conteúdo. O envio para análise fica indisponível.
 

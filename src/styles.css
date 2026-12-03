@@ -224,10 +224,116 @@ main:focus {
   font-size: 0.8rem;
 }
 .home {
-  max-width: 1000px;
+  max-width: 1420px;
   padding-top: 40px;
   padding-bottom: 36px;
   text-align: center;
+}
+.home-layout {
+  display: grid;
+  grid-template-areas: "main" "tip" "practices";
+  gap: 22px;
+  align-items: start;
+}
+.home-main {
+  grid-area: main;
+  min-width: 0;
+}
+.home-side-tip {
+  grid-area: tip;
+}
+.home-side-practices {
+  grid-area: practices;
+}
+.home-side {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+.home-advice-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  background: #fff;
+  box-shadow: 0 4px 18px #123d3208;
+}
+.home-tip-card {
+  background: #f1f6f3;
+  border-color: #cddfd4;
+}
+.home-advice-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--green);
+}
+.home-advice-heading h2,
+.home-recommendation-card h2 {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.home-advice-card > p:not(.home-advice-kicker) {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.home-advice-kicker {
+  margin-top: 14px;
+  color: #0f6b55;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.home-advice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tip-next {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  margin-top: 14px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.tip-next:hover {
+  color: var(--green);
+}
+.practice-list {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-list li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.practice-list svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.home-recommendation-card {
+  background: #fffaf0;
+  border-color: #ebd9b7;
 }
 .eyebrow {
   font-size: 0.72rem;
@@ -802,6 +908,52 @@ select {
 .result-body {
   padding: 25px 22px;
 }
+.decision-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.decision-card {
+  border: 1px solid var(--border);
+  border-left: 5px solid #76897f;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+.decision-card h2 {
+  margin-bottom: 8px;
+}
+.decision-card--verified {
+  border-left-color: #16856a;
+  background: #f1f6f3;
+}
+.decision-card--caution {
+  border-left-color: #c47a12;
+  background: #fffaf0;
+}
+.decision-card--risk {
+  border-left-color: #b42318;
+  background: #fff4f3;
+}
+.decision-note {
+  margin: 14px 0 22px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f5f4;
+  font-size: 0.88rem !important;
+}
+.layer-signs {
+  background: #fffaf0;
+  border-color: #ead9b9;
+}
+.layer-signs .next-steps {
+  border-top: 1px solid #ead9b9;
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.layer-signs h2 {
+  font-size: 1.05rem;
+}
 .result-body section + section {
   margin-top: 26px;
 }
@@ -1205,6 +1357,9 @@ input.sr-only {
   .result-body {
     padding: 32px;
   }
+  .decision-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .example-selector {
     flex-direction: row;
     align-items: center;
@@ -1229,8 +1384,21 @@ input.sr-only {
   .mobile-nav {
     display: none;
   }
-  .home {
-    max-width: 1000px;
+  .home-layout {
+    grid-template-areas: "main" "tip" "practices";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-side {
+    width: 100%;
+    max-width: 850px;
+    margin-inline: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-advice-card {
+    padding: 16px;
+  }
+  .home-hero h1 {
+    font-size: clamp(2rem, 3.5vw, 2.7rem);
   }
   .flow-outcomes {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1298,6 +1466,30 @@ input.sr-only {
   }
   .header-inner {
     height: 86px;
+  }
+}
+@media (min-width: 1200px) {
+  .home {
+    width: min(1420px, calc(100% - 64px));
+  }
+  .home-layout {
+    grid-template-areas: "tip main practices";
+    grid-template-columns: minmax(190px, 0.82fr) minmax(0, 2.2fr) minmax(
+        190px,
+        0.82fr
+      );
+    gap: 20px;
+  }
+  .home-side {
+    grid-template-columns: 1fr;
+    margin: 0;
+    max-width: none;
+  }
+  .home-side-tip {
+    padding-top: 178px;
+  }
+  .home-side-practices {
+    padding-top: 110px;
   }
 }
 @keyframes progress {

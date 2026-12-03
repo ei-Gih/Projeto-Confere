@@ -1,5 +1,20 @@
 # Histórico documental do Confere
 
+## 2026-12-03 - aplicação 0.2.3 - revisão documental 16
+
+- Fechamento da experiência simplificada: dicas interativas e boas práticas na inicial; slogan “Antes de confiar, confere.”; resumo do resultado em cards com cores por status, evidências, limites e decisão da pessoa.
+- Cuidados e próximos passos específicos por modalidade, com aviso de que dicas gerais não são sinais encontrados. Termos técnicos na interface, como “domínio”, foram substituídos por “endereço do site”.
+- TypeScript e build de produção aprovados. Testes automatizados e inspeção visual no navegador não foram executados. As imagens antigas do README ainda não mostram estes painéis.
+- PDF atualizado e conferido em 10 páginas; extração de texto sem caracteres de substituição, cópia ATUAL idêntica à versão 16.
+
+## 2026-12-03 - aplicação 0.2.3 - revisão documental 15
+
+- A página inicial ganhou uma dica de segurança interativa, boas práticas e uma recomendação, posicionadas ao redor das verificações em telas grandes e empilhadas em telas menores.
+- Slogan alterado para “Antes de confiar, confere.” com frase de apoio clara, sem promessa de proteção absoluta.
+- Resultado reorganizado em cards: o que foi encontrado e o que ainda não sabemos. Verde fica restrito à origem com fonte completa; laranja indica cautela e vermelho alto risco. A decisão permanece com a pessoa.
+- Dicas gerais e próximos passos agora usam orientação própria para cada modalidade; a tela explica que dica geral não significa sinal detectado. Termos de interface trocados para linguagem simples, como “endereço do site”.
+- Revisão do código concluída; verificações automatizadas ainda não foram executadas. As capturas antigas do README precisam ser atualizadas para mostrar o novo layout.
+
 ## 2026-12-03 - aplicação 0.2.2 - revisão documental 14
 
 - Incluídas duas capturas reais da página inicial e da explicação dos cinco resultados no README.

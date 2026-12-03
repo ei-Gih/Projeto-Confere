@@ -17,7 +17,7 @@ export const verifications = [
     icon: Link,
     placeholder: "https://exemplo.com",
     label: "Endereço do site",
-    help: "Conferimos o domínio: se ele consta numa lista de exemplo de domínios oficiais, o resultado mostra isso; domínios .br são consultados no Registro.br; endereços parecidos ou com credenciais geram alerta. O link não é aberto.",
+    help: "Comparamos o endereço do site com uma pequena lista de exemplos e procuramos sinais de imitação. Para sites terminados em .br, consultamos dados públicos do Registro.br. Isso não confirma que o site seja seguro. O link não é aberto.",
   },
   {
     type: "mensagem",
@@ -91,12 +91,13 @@ export const verifications = [
 }[];
 /** Fontes por modalidade quando o serviço está configurado. */
 const realSources: Record<VerificationType, string> = {
-  link: "Domínios .br pelo RDAP do Registro.br. Outros domínios não são consultados.",
+  link: "Dados públicos do Registro.br sobre sites terminados em .br. Isso não mede a reputação do site.",
   empresa: "CNPJ numérico pela BrasilAPI. Busca somente por nome indisponível.",
   pix: "Conferência de formato no servidor do Confere. Não consulta bancos nem o DICT.",
-  telefone: "Formato e DDD pela lista pública da Anatel. Não consulta operadoras.",
+  telefone:
+    "Formato e DDD pela lista pública da Anatel. Não consulta operadoras.",
   mensagem:
-    "Itens extraídos e conferidos no servidor. Só domínios .br são consultados no Registro.br.",
+    "Itens extraídos e conferidos no servidor. Só sites terminados em .br são consultados no Registro.br.",
   autenticidade:
     "Assinatura do Confere e registros DNS (SPF, DMARC, DKIM). Sem chave real configurada, não comprova origem.",
   documento:

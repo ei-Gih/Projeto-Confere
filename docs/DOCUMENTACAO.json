@@ -1,5 +1,5 @@
 {
-  "revision": "14",
+  "revision": "16",
   "date": "2026-12-03",
   "timezone": "America/Sao_Paulo",
   "title": "Documentação do projeto e continuidade entre IAs",
@@ -10,7 +10,7 @@
         {
           "heading": "Identidade",
           "paragraphs": [
-            "Confere é uma plataforma pública de segurança digital de autoria de Gisele. Slogan: Antes de confiar, confirme. Frase complementar: Sua segurança começa antes do clique.",
+            "Confere é uma plataforma de segurança digital de autoria de Gisele. Slogan: Antes de confiar, confere. Frase de apoio: Uma ajuda clara para entender sinais antes de clicar, pagar ou compartilhar dados; a decisão continua sendo da pessoa.",
             "Objetivo: ajudar pessoas de diferentes idades e níveis de conhecimento a avaliar informações antes de clicar, pagar ou compartilhar dados.",
             "Contexto: pesquisa nacional DataSenado (2024) registrou que 24% das pessoas com 16 anos ou mais relataram perda financeira por crime digital nos 12 meses anteriores. Fonte oficial: https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado. Não é métrica de eficácia do produto."
           ]
@@ -18,7 +18,7 @@
         {
           "heading": "Situação desta entrega",
           "paragraphs": [
-            "Aplicação 0.2.2 com backend local. Sem VITE_API_BASE_URL, exemplos demonstrativos não analisam o conteúdo enviado; documento e busca somente por nome ficam indisponíveis. Com a API: Empresa por CNPJ consulta a BrasilAPI e compara o nome opcional; Site ou link compara o endereço com uma lista local de exemplos e consulta o RDAP (só .br); Pix, telefone e mensagem são conferidos no servidor, com sinais de golpe calibrados na mensagem; Autenticidade verifica códigos assinados pelo Confere e SPF, DMARC e DKIM via DNS sobre HTTPS.",
+            "Aplicação 0.2.3 com API local. A inicial tem dica interativa, boas práticas e recomendação. Os resultados separam o que foi encontrado do que a checagem não confirma, usam cores por status e exibem orientação própria por modalidade; a decisão é da pessoa. A interface prefere linguagem comum, como endereço do site. Sem API, exemplos não analisam entradas; Documento e busca por nome ficam indisponíveis. Com API: Empresa consulta CNPJ; Link compara o endereço e consulta registro apenas em sites .br; Pix, Telefone e Mensagem são conferidos no servidor; Autenticidade verifica assinatura e registros públicos.",
             "Status possíveis: verified, format_valid, inconclusive, high_risk e irregular_source (situação cadastral irregular informada pela fonte; não é veredito de fraude). Checagens só de formato nunca usam verified. O modo laboratório (CONFERE_LAB=1) gera um exemplo fictício de alto risco só para apresentações. Produção não foi homologada."
           ]
         },
@@ -372,9 +372,9 @@
         {
           "heading": "Evidências da entrega do MVP",
           "paragraphs": [
-            "Revisões 12–14: Vitest 77/77; API 129/129; TypeScript e build aprovados. A demo respondeu HTTP 200 no site e 405 esperado (método) na API. Auditoria independente: 69/100 após revisão 11; 72/100 após a revisão 13.",
+            "Revisões 12–14: Vitest 77/77; API 129/129; TypeScript e build aprovados. A demo respondeu HTTP 200 no site e 405 esperado (método) na API. Auditoria independente: 69/100 após revisão 11; 72/100 após a revisão 13. Revisão 16: TypeScript e build de produção aprovados; testes automatizados não executados.",
             "Achado no navegador: o CNPJ alfanumérico de teste 00000000E08G12 voltava como verified, com os dados do Banco do Brasil, cujo cadastro real é numérico. Desde a revisão 04, CNPJ alfanumérico sempre resulta em inconclusivo. A correção ainda não foi reconferida no navegador.",
-            "Checagem visual em 390, 768 e 1280 px sem sobreposição ou rolagem horizontal nas telas revisadas. Desktop: três resultados na primeira linha e dois centralizados; tablets abaixo de 900 px usam uma coluna. Capturas da página inicial e dos resultados estão no README. Documento e Empresa por nome foram medidos em 1280 px, sem captura. Figma, câmera/QR em hardware e teste humano seguem pendentes."
+            "Checagem visual em 390, 768 e 1280 px sem sobreposição ou rolagem horizontal nas telas revisadas. Desktop: três resultados na primeira linha e dois centralizados; tablets abaixo de 900 px usam uma coluna. As capturas do README são anteriores à revisão 15 e não mostram os novos painéis. Documento e Empresa por nome foram medidos em 1280 px, sem captura. Figma, câmera/QR em hardware e teste humano seguem pendentes."
           ]
         },
         {
@@ -432,5 +432,5 @@
       ]
     }
   ],
-  "state": "MVP de apresentação com backend local: CNPJ (situação e nome), link (lista de exemplo e RDAP), Pix, telefone, mensagem (sinais calibrados) e autenticidade; laboratório fictício; documento planejado"
+  "state": "MVP de apresentação com backend local e interface simplificada: CNPJ, link, Pix, telefone, mensagem e autenticidade; dicas interativas na inicial; resultados em cards por status com evidências, limites e orientação por modalidade; laboratório fictício; documento planejado"
 }

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { ResultCard } from "./ResultCard";
-import { WARNING_SIGNS, NEXT_STEP } from "../../data/warningSigns";
 import {
   FORMAT_VALID_FIXED,
   FORMAT_VALID_NOTICE,
@@ -65,14 +64,23 @@ describe("ResultCard — modelo de três camadas", () => {
       title: "Formato válido",
       summary: `${FORMAT_VALID_NOTICE} Complemento do servidor.`,
       evidence: ["Chave Pix conferida"],
-      sources: [{ name: "Fonte", url: "https://example.com", checkedAt: "2026-11-29T12:00:00.000Z" }],
+      sources: [
+        {
+          name: "Fonte",
+          url: "https://example.com",
+          checkedAt: "2026-11-29T12:00:00.000Z",
+        },
+      ],
     });
     expect(html).toContain(FORMAT_VALID_FIXED);
     expect(html).toContain("Confirme pelo canal oficial.");
-    expect(html).toContain("Itens conferidos");
+    expect(html).toContain("O que foi encontrado");
     expect(html).toContain('class="result-heading format_valid"');
     expect(html).not.toContain("Verificado com fonte");
-    const layer = html.slice(html.indexOf("layer-format"), html.indexOf("layer-signs"));
+    const layer = html.slice(
+      html.indexOf("layer-format"),
+      html.indexOf("layer-signs"),
+    );
     expect(layer).not.toMatch(/verificad/i);
     expect(html).not.toMatch(/confiável/i);
   });
@@ -86,18 +94,21 @@ describe("ResultCard — modelo de três camadas", () => {
     expect(html).toContain("Complemento.");
   });
 
-  it.each([
-    "verified",
-    "format_valid",
-    "inconclusive",
-    "high_risk",
-  ] as const)("%s sempre traz sinais de alerta como orientação e próximo passo", (status) => {
-    const html = render({ status });
-    expect(html).toContain("Sinais de alerta e próximo passo");
-    expect(html).toContain("Não é um veredito sobre este conteúdo.");
-    for (const sign of WARNING_SIGNS) expect(html).toContain(sign);
-    expect(html).toContain(NEXT_STEP);
-  });
+  it.each(["verified", "format_valid", "inconclusive", "high_risk"] as const)(
+    "%s mostra dicas da modalidade sem tratá-las como sinais detectados",
+    (status) => {
+      const html = render({ status });
+      expect(html).toContain("Cuidados com link ou site");
+      expect(html).toContain(
+        "Estas são dicas gerais para este tipo de checagem.",
+      );
+      expect(html).toContain(
+        "Confira se o endereço do site está escrito como o oficial.",
+      );
+      expect(html).toContain("O que fazer agora:");
+      expect(html).not.toContain("Sinais comuns de golpe:");
+    },
+  );
 
   it("não expõe link de fonte com protocolo não permitido", () => {
     const html = render({
@@ -116,7 +127,11 @@ describe("ResultCard — orientação vinda do back-end", () => {
       alertSignals: [
         {
           text: "Pedido de senha ou código.",
-          source: { name: "BCB — Segurança no Pix", url: "https://www.bcb.gov.br/", checkedAt: "2026-11-30T21:40:00-03:00" },
+          source: {
+            name: "BCB — Segurança no Pix",
+            url: "https://www.bcb.gov.br/",
+            checkedAt: "2026-11-30T21:40:00-03:00",
+          },
         },
       ],
       nextSteps: ["Ligue para o número do cartão."],
@@ -124,14 +139,23 @@ describe("ResultCard — orientação vinda do back-end", () => {
     expect(html).toContain("Pedido de senha ou código.");
     expect(html).toContain("BCB — Segurança no Pix");
     expect(html).toContain("Ligue para o número do cartão.");
-    expect(html).not.toContain(WARNING_SIGNS[0]);
-    expect(html).not.toContain(NEXT_STEP);
+    expect(html).not.toContain(
+      "Confira se o endereço do site está escrito como o oficial.",
+    );
+    expect(html).not.toContain(
+      "Abra o site digitando o endereço que você já conhece",
+    );
   });
 
-  it("sem campos do back-end usa a lista fixa", () => {
-    const html = render({ status: "inconclusive" });
-    expect(html).toContain(WARNING_SIGNS[0]);
-    expect(html).toContain(NEXT_STEP);
+  it("sem campos do back-end mostra orientação própria da modalidade", () => {
+    const html = render({ status: "inconclusive", type: "pix" });
+    expect(html).toContain("Cuidados com pix");
+    expect(html).toContain(
+      "Esta checagem não confirma quem é o dono da chave Pix.",
+    );
+    expect(html).toContain(
+      "Só confirme o pagamento se reconhecer o destinatário e o valor.",
+    );
   });
 });
 
@@ -143,7 +167,11 @@ describe("ResultCard — verde exige evidência e fonte completa", () => {
   };
 
   it("verified sem evidência não usa verde, mesmo com fonte completa", () => {
-    const html = render({ status: "verified", evidence: [], sources: [complete] });
+    const html = render({
+      status: "verified",
+      evidence: [],
+      sources: [complete],
+    });
     expect(html).not.toContain("Verificado com fonte");
     expect(html).toContain('class="result-heading neutral"');
   });
@@ -159,7 +187,13 @@ describe("ResultCard — verde exige evidência e fonte completa", () => {
   it("verified com fonte sem link seguro não usa verde", () => {
     const html = render({
       status: "verified",
-      sources: [{ name: "Fonte", url: "ftp://example.com", checkedAt: complete.checkedAt }],
+      sources: [
+        {
+          name: "Fonte",
+          url: "ftp://example.com",
+          checkedAt: complete.checkedAt,
+        },
+      ],
     });
     expect(html).not.toContain("Verificado com fonte");
   });
@@ -182,8 +216,7 @@ describe("ResultCard — verde exige evidência e fonte completa", () => {
 describe("ResultCard — irregular_source", () => {
   const irregular = {
     title: "Situação irregular na fonte",
-    summary:
-      "A fonte informa que este CNPJ está baixado na base consultada.",
+    summary: "A fonte informa que este CNPJ está baixado na base consultada.",
     evidence: [
       "Razão social: VARIG AGROPECUARIA S/A",
       "Situação cadastral na fonte: BAIXADA.",
@@ -201,22 +234,35 @@ describe("ResultCard — irregular_source", () => {
   };
 
   it("renderiza título, resumo, fonte, data e limitação do servidor, com a classe própria", () => {
-    const html = render({ ...irregular, status: "irregular_source", type: "empresa" });
+    const html = render({
+      ...irregular,
+      status: "irregular_source",
+      type: "empresa",
+    });
     expect(html).toContain("Situação irregular na fonte");
     expect(html).toContain("A fonte informa que este CNPJ está baixado");
     expect(html).toContain("BrasilAPI — CNPJ");
-    expect(html).toContain("A situação cadastral não comprova intenção de fraude.");
+    expect(html).toContain(
+      "A situação cadastral não comprova intenção de fraude.",
+    );
     expect(html).toContain('class="result-heading irregular_source"');
     expect(html).not.toContain('class="result-heading verified"');
     expect(html).not.toContain('class="result-heading high_risk"');
   });
 
   it("não usa a palavra golpe, e fraude só na limitação exigida", () => {
-    const html = render({ ...irregular, status: "irregular_source", type: "empresa" });
+    const html = render({
+      ...irregular,
+      status: "irregular_source",
+      type: "empresa",
+    });
     expect(html).not.toMatch(/golpe/i);
-    const withoutLimitation = html.replace("A situação cadastral não comprova intenção de fraude.", "");
+    const withoutLimitation = html.replace(
+      "A situação cadastral não comprova intenção de fraude.",
+      "",
+    );
     expect(withoutLimitation).not.toMatch(/fraude/i);
-    expect(html).toContain("Sinais de atenção comuns:");
+    expect(html).toContain("Cuidados com empresa");
   });
 });
 
@@ -253,7 +299,12 @@ describe("ResultCard — simulado do laboratório com base fictícia", () => {
     const html = render({
       ...base2,
       status: "verified",
-      sources: [{ name: "Base FICTÍCIA do laboratório (teste) — não é fonte real", checkedAt: "2026-12-02T12:00:00.000Z" }],
+      sources: [
+        {
+          name: "Base FICTÍCIA do laboratório (teste) — não é fonte real",
+          checkedAt: "2026-12-02T12:00:00.000Z",
+        },
+      ],
     });
     expect(html).not.toContain("Verificado com fonte");
     expect(html).toContain('class="result-heading neutral"');

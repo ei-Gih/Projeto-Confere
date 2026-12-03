@@ -106,18 +106,23 @@ export function About() {
             Em pesquisa nacional do DataSenado de 2024, 24% das pessoas com 16
             anos ou mais disseram ter perdido dinheiro nos 12 meses anteriores
             por algum crime digital. Esse dado contextualiza o problema; não
-            mede o resultado nem a eficácia do Confere. {" "}
-            <a href="https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado" target="_blank" rel="noreferrer">
+            mede o resultado nem a eficácia do Confere.{" "}
+            <a
+              href="https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado"
+              target="_blank"
+              rel="noreferrer"
+            >
               Fonte: DataSenado, Pesquisa Panorama Político 2024
-            </a>.
+            </a>
+            .
           </p>
           <p>
             Comunicações falsas, links suspeitos, documentos fraudulentos e
             pedidos de pagamento podem atingir qualquer pessoa.
           </p>
           <p>
-            O Confere busca facilitar a verificação dessas informações antes
-            que um erro se transforme em prejuízo financeiro ou pessoal.
+            O Confere busca facilitar a verificação dessas informações antes que
+            um erro se transforme em prejuízo financeiro ou pessoal.
           </p>
         </section>
         <section className="about-section">
@@ -159,10 +164,10 @@ export function About() {
             <p className="field-help">
               Sem a API, as modalidades integradas exibem exemplos sem analisar
               o conteúdo informado; Documento e busca somente por nome ficam
-              indisponíveis. Com a API local, CNPJ e domínios .br consultam
-              fontes públicas, e Pix, telefone e mensagem são conferidos no
-              servidor. Não há garantia de origem: a autenticidade depende de
-              chave real configurada.
+              indisponíveis. Com a API local, CNPJ e sites terminados em .br
+              consultam fontes públicas, e Pix, telefone e mensagem são
+              conferidos no servidor. Não há garantia de origem: a autenticidade
+              depende de chave real configurada.
             </p>
           </div>
         </section>
@@ -176,7 +181,7 @@ export function About() {
           </p>
         </section>
         <section className="about-cta">
-          <h2>Antes de confiar, confirme.</h2>
+          <h2>Antes de confiar, confere.</h2>
           <Link to="/" className="button primary">
             Realizar minha primeira verificação
           </Link>
