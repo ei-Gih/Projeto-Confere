@@ -1,5 +1,18 @@
 # Validação da entrega
 
+## Revisão documental 18
+
+- A capa do PDF agora usa o slogan vigente: "Antes de confiar, confere.". A revisão 17 foi preservada como versão anterior.
+- PDF atualizado renderizado em 10 páginas; texto extraído de todas as páginas e sem caracteres de substituição. Revisão visual de todas as páginas aprovada.
+
+## Resultado simplificado (revisão 17)
+
+- A tela inicial do resultado ficou mais curta em todas as modalidades: mostra até três achados, até dois limites e um próximo passo específico da modalidade. Dicas gerais ficam em detalhes e são identificadas como cuidados, não como sinais detectados.
+- A seção "De onde vieram essas informações" saiu da leitura principal. Fontes, links, datas, evidências completas e dados da empresa permanecem em "Ver mais detalhes", fechado por padrão.
+- O aviso de formato válido aparece no resumo uma só vez. O cartão segue diferenciando demonstrações fictícias e exige fonte completa + evidência para usar o estado verde.
+- `npm test`: 77/77; `npm run test:api`: 129/129; `npm run build`: aprovado.
+- Inspeção visual do resultado em desktop (1280 px) e mobile (390 px): cartões alinhados, detalhes fechados por padrão e sem rolagem horizontal. Teste em hardware e acessibilidade com pessoas continuam pendentes.
+
 ## Experiência simplificada (revisão 16)
 
 - Implementada dica interativa na inicial, painel de boas práticas e recomendação. O layout usa laterais em telas largas e empilha os painéis em telas menores.

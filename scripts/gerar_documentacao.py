@@ -70,7 +70,7 @@ def main():
     }
     def p(text, kind='body'):
         return Paragraph(escape(str(text)), style[kind])
-    story = [Spacer(1,28*mm),p('CONFERE','title'),p(data['title'],'subtitle'),p('Antes de confiar, confirme.'),Spacer(1,12*mm)]
+    story = [Spacer(1,28*mm),p('CONFERE','title'),p(data['title'],'subtitle'),p('Antes de confiar, confere.'),Spacer(1,12*mm)]
     cover = Table([[p('Autora','cell'),p('Gisele','cell')],[p('Aplicação','cell'),p(version,'cell')],[p('Revisão documental','cell'),p(revision,'cell')],[p('Data de referência','cell'),p(f'{date} | {data["timezone"]}','cell')],[p('Estado','cell'),p(data.get('state','MVP com integração local de CNPJ e demonstrações'),'cell')]],colWidths=[48*mm,116*mm])
     cover.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),mint),('TOPPADDING',(0,0),(-1,-1),10),('BOTTOMPADDING',(0,0),(-1,-1),10),('LEFTPADDING',(0,0),(-1,-1),12),('VALIGN',(0,0),(-1,-1),'TOP')]))
     story += [cover,Spacer(1,14*mm),p('Leitura recomendada: produto e escopo; funcionalidades; arquitetura; API; segurança; validação; transferência entre IAs.','small'),p('Este documento registra o estado conhecido do projeto. Funcionalidade implementada não significa integração real nem teste concluído. As limitações estão explicitadas.','small'),p(f'Identificação da base de código: {snapshot[:20]}','small'),PageBreak()]

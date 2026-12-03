@@ -1,5 +1,5 @@
 {
-  "revision": "16",
+  "revision": "18",
   "date": "2026-12-03",
   "timezone": "America/Sao_Paulo",
   "title": "Documentação do projeto e continuidade entre IAs",
@@ -18,7 +18,7 @@
         {
           "heading": "Situação desta entrega",
           "paragraphs": [
-            "Aplicação 0.2.3 com API local. A inicial tem dica interativa, boas práticas e recomendação. Os resultados separam o que foi encontrado do que a checagem não confirma, usam cores por status e exibem orientação própria por modalidade; a decisão é da pessoa. A interface prefere linguagem comum, como endereço do site. Sem API, exemplos não analisam entradas; Documento e busca por nome ficam indisponíveis. Com API: Empresa consulta CNPJ; Link compara o endereço e consulta registro apenas em sites .br; Pix, Telefone e Mensagem são conferidos no servidor; Autenticidade verifica assinatura e registros públicos.",
+            "Aplicação 0.2.4 com API local. A inicial tem dica interativa, boas práticas e recomendação. O resultado mostra resumo curto, achados, limites e próximo passo; fontes, dados completos e dicas gerais ficam em detalhes opcionais para reduzir a carga de leitura. Cores por status e textos informais apoiam a decisão da pessoa. Sem API, exemplos não analisam entradas; Documento e busca por nome ficam indisponíveis. Com API: Empresa consulta CNPJ; Link compara o endereço e consulta registro apenas em sites .br; Pix, Telefone e Mensagem são conferidos no servidor; Autenticidade verifica assinatura e registros públicos.",
             "Status possíveis: verified, format_valid, inconclusive, high_risk e irregular_source (situação cadastral irregular informada pela fonte; não é veredito de fraude). Checagens só de formato nunca usam verified. O modo laboratório (CONFERE_LAB=1) gera um exemplo fictício de alto risco só para apresentações. Produção não foi homologada."
           ]
         },
@@ -84,7 +84,7 @@
               ],
               [
                 "/resultado",
-                "Evidências, fontes, limites e recomendações."
+                "Resumo curto, achados, limites e próximo passo; fontes e dados completos ficam em detalhes opcionais."
               ],
               [
                 "/como-funciona",
@@ -432,5 +432,5 @@
       ]
     }
   ],
-  "state": "MVP de apresentação com backend local e interface simplificada: CNPJ, link, Pix, telefone, mensagem e autenticidade; dicas interativas na inicial; resultados em cards por status com evidências, limites e orientação por modalidade; laboratório fictício; documento planejado"
+  "state": "MVP de apresentação com backend local e interface simplificada: CNPJ, link, Pix, telefone, mensagem e autenticidade; dicas interativas na inicial; resultados com resumo curto, achados, limites e próximos passos por modalidade; fontes e dados completos em detalhes opcionais; laboratório fictício; documento planejado"
 }

@@ -1,5 +1,18 @@
 # Histórico documental do Confere
 
+## 2026-12-03 - aplicação 0.2.4 - revisão documental 18
+
+- Corrigida a capa do PDF de continuidade para usar o slogan vigente: "Antes de confiar, confere." A revisão 17 foi preservada; esta é a cópia atual.
+- PDF renderizado e conferido visualmente página por página, com extração de texto nas 10 páginas.
+
+## 2026-12-03 - aplicação 0.2.4 - revisão documental 17
+
+- Simplificada a tela de resultado para leitura rápida em todas as modalidades: removida a seção técnica de fontes da tela principal; achados e limites resumidos; o próximo passo aparece em bloco curto. Dicas gerais ficam nos detalhes e não são apresentadas como sinais detectados.
+- Fontes, evidências completas, limitações detalhadas e dados cadastrais permanecem disponíveis no painel fechado "Ver mais detalhes", mantendo transparência sem sobrecarregar a leitura inicial.
+- Atualizados testes do cartão de resultado, do laboratório e a documentação. `npm test` 77/77, `npm run test:api` 129/129 e `npm run build` aprovados.
+- Inspeção visual do resultado em desktop (1280 px) e mobile (390 px): cartões alinhados, detalhes fechados por padrão e sem rolagem horizontal. Teste em hardware e acessibilidade com pessoas continuam pendentes.
+- PDF atualizado e conferido em 10 páginas; revisão 17.
+
 ## 2026-12-03 - aplicação 0.2.3 - revisão documental 16
 
 - Fechamento da experiência simplificada: dicas interativas e boas práticas na inicial; slogan “Antes de confiar, confere.”; resumo do resultado em cards com cores por status, evidências, limites e decisão da pessoa.

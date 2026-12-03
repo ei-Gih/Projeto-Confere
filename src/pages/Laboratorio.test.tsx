@@ -48,17 +48,16 @@ describe("withLabSource — só cenários simulados do laboratório", () => {
         <ResultCard result={withLabSource(positive())} />
       </MemoryRouter>,
     );
-    expect(green).toContain("Verificado com fonte");
     expect(green).toContain('class="result-heading verified"');
     expect(green).toContain("Demonstração — exemplo fictício");
-    expect(green).toContain(".invalid/");
+    expect(green).toContain("<summary>Ver mais detalhes</summary>");
+    expect(green).not.toContain("Fontes consultadas");
 
     const neutral = renderToStaticMarkup(
       <MemoryRouter>
         <ResultCard result={positive({ demonstrative: false })} />
       </MemoryRouter>,
     );
-    expect(neutral).not.toContain("Verificado com fonte");
     expect(neutral).toContain('class="result-heading neutral"');
   });
 });
