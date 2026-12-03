@@ -54,7 +54,7 @@ export function About() {
               com informação.
             </h1>
             <p>
-              O Confirme nasce para ajudar pessoas a tomar decisões mais
+              O Confere nasce para ajudar pessoas a tomar decisões mais
               conscientes diante de mensagens, pagamentos e comunicações
               suspeitas.
             </p>
@@ -103,17 +103,26 @@ export function About() {
           <p className="eyebrow">O PROBLEMA QUE QUEREMOS RESOLVER</p>
           <h2>Golpes não escolhem idade ou renda.</h2>
           <p>
+            Em pesquisa nacional do DataSenado de 2024, 24% das pessoas com 16
+            anos ou mais disseram ter perdido dinheiro nos 12 meses anteriores
+            por algum crime digital. Esse dado contextualiza o problema; não
+            mede o resultado nem a eficácia do Confere. {" "}
+            <a href="https://www12.senado.leg.br/noticias/materias/2024/10/01/golpes-digitais-atingem-24-da-populacao-brasileira-revela-datasenado" target="_blank" rel="noreferrer">
+              Fonte: DataSenado, Pesquisa Panorama Político 2024
+            </a>.
+          </p>
+          <p>
             Comunicações falsas, links suspeitos, documentos fraudulentos e
             pedidos de pagamento podem atingir qualquer pessoa.
           </p>
           <p>
-            O Confirme busca facilitar a verificação dessas informações antes
+            O Confere busca facilitar a verificação dessas informações antes
             que um erro se transforme em prejuízo financeiro ou pessoal.
           </p>
         </section>
         <section className="about-section">
           <div className="section-heading">
-            <p className="eyebrow">O QUE GUIA O CONFIRME</p>
+            <p className="eyebrow">O QUE GUIA O CONFERE</p>
             <h2>Nossos princípios</h2>
           </div>
           <div className="principles-grid">
@@ -139,7 +148,7 @@ export function About() {
           </div>
           <div>
             <p>
-              O Confirme propõe combinar consultas a fontes, confirmação de
+              O Confere propõe combinar consultas a fontes, confirmação de
               origem quando possível e análise de sinais de risco.
             </p>
             <p>
@@ -148,8 +157,12 @@ export function About() {
               recomendado.
             </p>
             <p className="field-help">
-              O MVP atual demonstra a experiência. Consultas externas e
-              validação de autenticidade dependem de integrações futuras.
+              Sem a API, as modalidades integradas exibem exemplos sem analisar
+              o conteúdo informado; Documento e busca somente por nome ficam
+              indisponíveis. Com a API local, CNPJ e domínios .br consultam
+              fontes públicas, e Pix, telefone e mensagem são conferidos no
+              servidor. Não há garantia de origem: a autenticidade depende de
+              chave real configurada.
             </p>
           </div>
         </section>

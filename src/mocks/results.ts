@@ -1,13 +1,18 @@
-import type {
-  Status,
-  VerificationResult,
-  VerificationType,
+import {
+  FORMAT_VALID_FIXED,
+  type Status,
+  type VerificationResult,
+  type VerificationType,
 } from "../types/verification";
 export const statuses: Record<Status, { title: string; description: string }> =
   {
     verified: {
       title: "Origem verificada",
       description: "Autenticidade comprovada dentro do escopo da consulta.",
+    },
+    format_valid: {
+      title: "Formato válido",
+      description: FORMAT_VALID_FIXED,
     },
     inconclusive: {
       title: "Inconclusivo",
@@ -16,6 +21,10 @@ export const statuses: Record<Status, { title: string; description: string }> =
     high_risk: {
       title: "Alto risco de fraude",
       description: "Identificamos sinais suspeitos nesta comunicação.",
+    },
+    irregular_source: {
+      title: "Situação irregular na fonte",
+      description: "A fonte informa situação cadastral irregular.",
     },
   };
 export function demoResult(
@@ -39,7 +48,9 @@ export function demoResult(
               "Exemplo fictício: pedido de pagamento urgente.",
               "Exemplo fictício: domínio diferente de um canal oficial.",
             ]
-          : [
+          : status === "format_valid"
+            ? ["Exemplo fictício: estrutura de código conferida sem erros."]
+            : [
               "Não foram consultadas fontes de reputação, registros de emissão ou canais oficiais.",
             ],
     sources: [],

@@ -2,19 +2,40 @@ import {
   ShieldCheck,
   ShieldAlert,
   CircleHelp,
+  CircleCheck,
+  CircleAlert,
   ExternalLink,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { verifications } from "../../data/verifications";
-import type { VerificationResult } from "../../types/verification";
-const icons = {
+import { NEXT_STEP, WARNING_SIGNS } from "../../data/warningSigns";
+import {
+  FORMAT_VALID_FIXED,
+  FORMAT_VALID_NOTICE,
+  type Status,
+  type VerificationResult,
+} from "../../types/verification";
+
+const icons: Record<Status, typeof ShieldCheck> = {
   verified: ShieldCheck,
+  format_valid: CircleCheck,
   inconclusive: CircleHelp,
   high_risk: ShieldAlert,
+  irregular_source: CircleAlert,
 };
-function safeUrl(url?: string) {
+
+function checkedDate(value?: string) {
+  const time = Date.parse(value || "");
+  return Number.isNaN(time)
+    ? undefined
+    : new Date(time).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
+/** Só http/https, sem credenciais embutidas (user:pass@host). */
+export function safeUrl(url?: string) {
   try {
     const parsed = new URL(url || "");
+    if (parsed.username || parsed.password) return undefined;
     return ["http:", "https:"].includes(parsed.protocol)
       ? parsed.href
       : undefined;
@@ -22,8 +43,36 @@ function safeUrl(url?: string) {
     return undefined;
   }
 }
+
+/** Fonte completa para o verde: nome, link seguro e data da consulta. */
+export function completeSources(result: VerificationResult) {
+  return result.sources.filter(
+    (s) => s.name.trim() && safeUrl(s.url) && checkedDate(s.checkedAt),
+  );
+}
+
 export function ResultCard({ result }: { result: VerificationResult }) {
   const Icon = icons[result.status];
+  // Verde só com evidência e fonte completa; caso contrário, cor neutra.
+  const verifiedSources = completeSources(result);
+  const isVerified = result.status === "verified";
+  // Fonte real verde; simulado do laboratório só verde com a fonte "Exemplo fictício" do painel.
+  const simulatedOk =
+    !result.demonstrative ||
+    verifiedSources.every((s) => s.name.startsWith("Exemplo fictício"));
+  const isVerifiedWithSource =
+    isVerified &&
+    simulatedOk &&
+    result.evidence.some((e) => e.trim()) &&
+    verifiedSources.length > 0;
+  const isFormatValid = result.status === "format_valid";
+  // Status de fonte irregular não usa a palavra "golpe": é orientação, não veredito.
+  const signsLabel =
+    result.status === "irregular_source"
+      ? "Sinais de atenção comuns:"
+      : "Sinais comuns de golpe:";
+  const tone = isVerified && !isVerifiedWithSource ? "neutral" : result.status;
+
   return (
     <article className="result-card">
       {result.demonstrative && (
@@ -32,17 +81,70 @@ export function ResultCard({ result }: { result: VerificationResult }) {
           <span>Este status não se aplica ao conteúdo que você informou.</span>
         </div>
       )}
-      <div className={`result-heading ${result.status}`}>
-        <Icon size={44} />
+      <div className={`result-heading ${tone}`}>
+        <Icon size={44} aria-hidden="true" />
         <p className="eyebrow">
           {verifications.find((v) => v.type === result.type)?.name}
         </p>
         <h1>{result.title}</h1>
-        <p>{result.summary}</p>
+        <p>
+          {isFormatValid
+            ? result.summary.replace(FORMAT_VALID_NOTICE, "").trim() ||
+              FORMAT_VALID_NOTICE
+            : result.summary}
+        </p>
       </div>
       <div className="result-body">
+        {/* Camada 1 — Verificado: somente com fonte identificada. */}
+        {isVerifiedWithSource && (
+          <section className="layer-verified" aria-labelledby="layer-verified">
+            <h2 id="layer-verified">Verificado com fonte</h2>
+            {result.company?.legalName && (
+              <p>
+                Nome: <strong>{result.company.legalName}</strong>
+              </p>
+            )}
+            <ul>
+              {verifiedSources.map((s, i) => {
+                const href = safeUrl(s.url);
+                const date = checkedDate(s.checkedAt);
+                return (
+                  <li key={i}>
+                    <span>Fonte: {s.name}</span>
+                    {href && (
+                      <>
+                        {" · "}
+                        <a href={href} target="_blank" rel="noreferrer">
+                          Link da fonte <ExternalLink size={14} aria-hidden="true" />
+                        </a>
+                      </>
+                    )}
+                    {date && (
+                      <span className="source-date">
+                        {" "}
+                        · data da consulta: {date}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {/* Camada 2 — Formato válido: texto fixo, sem a palavra "verificado". */}
+        {isFormatValid && (
+          <section className="layer-format" aria-labelledby="layer-format">
+            <h2 id="layer-format">Formato válido</h2>
+            <p className="format-notice">{FORMAT_VALID_FIXED}</p>
+            <p>Confirme pelo canal oficial.</p>
+          </section>
+        )}
+
         <section>
-          <h2>O que encontramos?</h2>
+          <h2>
+            {isFormatValid ? "Itens conferidos" : "O que encontramos?"}
+          </h2>
           <ul>
             {result.evidence.length ? (
               result.evidence.map((e) => <li key={e}>{e}</li>)
@@ -51,30 +153,40 @@ export function ResultCard({ result }: { result: VerificationResult }) {
             )}
           </ul>
         </section>
-        <section>
-          <h2>Fontes consultadas</h2>
-          {result.sources.length ? (
-            <ul>
-              {result.sources.map((s, i) => (
-                <li key={i}>
-                  {safeUrl(s.url) ? (
-                    <a href={safeUrl(s.url)} target="_blank" rel="noreferrer">
-                      {s.name} <ExternalLink size={14} />
-                    </a>
-                  ) : (
-                    s.name
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>
-              {result.demonstrative
-                ? "Nenhuma fonte externa consultada nesta demonstração."
-                : "Nenhuma fonte foi informada pelo serviço."}
-            </p>
-          )}
-        </section>
+
+        {!isVerifiedWithSource && (
+          <section>
+            <h2>Fontes consultadas</h2>
+            {result.sources.length ? (
+              <ul>
+                {result.sources.map((s, i) => (
+                  <li key={i}>
+                    {safeUrl(s.url) ? (
+                      <a href={safeUrl(s.url)} target="_blank" rel="noreferrer">
+                        {s.name} <ExternalLink size={14} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      s.name
+                    )}
+                    {checkedDate(s.checkedAt) && (
+                      <span className="source-date">
+                        {" "}
+                        · consultada em {checkedDate(s.checkedAt)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                {result.demonstrative
+                  ? "Nenhuma fonte externa consultada nesta demonstração."
+                  : "Nenhuma fonte foi informada pelo serviço."}
+              </p>
+            )}
+          </section>
+        )}
+
         {result.type === "empresa" && result.company && (
           <section>
             <h2>Dados da empresa</h2>
@@ -102,6 +214,70 @@ export function ResultCard({ result }: { result: VerificationResult }) {
             </p>
           </section>
         )}
+
+        {/* Camada 3 — Sinais de alerta e próximo passo: sempre orientação, nunca veredito. */}
+        <section className="layer-signs" aria-labelledby="layer-signs">
+          <h2 id="layer-signs">Sinais de alerta e próximo passo</h2>
+          <p className="signs-note">
+            Orientação baseada em cartilhas públicas do Banco Central e da
+            Polícia Federal. Não é um veredito sobre este conteúdo.
+          </p>
+          {result.alertSignals?.length ? (
+            <>
+              <p>{signsLabel}</p>
+              <ul>
+                {result.alertSignals.map((signal) => {
+                  const href = safeUrl(signal.source.url);
+                  const date = checkedDate(signal.source.checkedAt);
+                  return (
+                    <li key={signal.text}>
+                      {signal.text}
+                      <span className="source-date">
+                        {" "}
+                        · Fonte:{" "}
+                        {href ? (
+                          <a href={href} target="_blank" rel="noreferrer">
+                            {signal.source.name}{" "}
+                            <ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        ) : (
+                          signal.source.name
+                        )}
+                        {date && <> · consultada em {date}</>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            <>
+              <p>{signsLabel}</p>
+              <ul>
+                {WARNING_SIGNS.map((sign) => (
+                  <li key={sign}>{sign}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {result.nextSteps?.length ? (
+            <div className="next-steps">
+              <p>
+                <strong>Próximo passo:</strong>
+              </p>
+              <ul>
+                {result.nextSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p>
+              <strong>Próximo passo:</strong> {NEXT_STEP}
+            </p>
+          )}
+        </section>
+
         <section>
           <h2>Limitações da análise</h2>
           <ul>
@@ -117,7 +293,7 @@ export function ResultCard({ result }: { result: VerificationResult }) {
           ))}
         </section>
         <p className="result-date">
-          {result.demonstrative ? "Exemplo preparado" : "Análise realizada"} em{" "}
+          Análise realizada em{" "}
           {new Date(result.analyzedAt).toLocaleString("pt-BR")}
         </p>
         <Link to="/" className="button primary full">

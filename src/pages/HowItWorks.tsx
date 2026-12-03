@@ -6,6 +6,8 @@ import {
   HeartHandshake,
   ShieldAlert,
   CircleHelp,
+  CircleAlert,
+  CircleCheck,
 } from "lucide-react";
 import { methodology } from "../data/verifications";
 export function HowItWorks() {
@@ -18,8 +20,10 @@ export function HowItWorks() {
       </header>
       <section className="flow" aria-label="Fluxo proposto de verificação">
         <p className="demo-note">
-          Fluxo previsto para a plataforma. Neste MVP, as consultas são
-          demonstrativas.
+          Com a API local configurada, CNPJ, links, Pix, telefone, mensagens e
+          autenticidade têm checagens reais com limites explícitos. Documento e
+          busca de empresa somente por nome estão indisponíveis. Sem a API, os
+          exemplos do navegador não analisam o conteúdo enviado.
         </p>
         {[
           {
@@ -29,7 +33,7 @@ export function HowItWorks() {
           },
           {
             icon: ShieldCheck,
-            title: "Enviar ao Confirme",
+            title: "Enviar ao Confere",
             text: "Colar um link, uma mensagem, um código ou enviar um arquivo.",
           },
           {
@@ -51,7 +55,7 @@ export function HowItWorks() {
             <ArrowDown className="flow-arrow" aria-hidden="true" />
           </div>
         ))}
-        <p className="alternatives-label">Três possibilidades de resultado</p>
+        <p className="alternatives-label">Cinco possibilidades de resultado</p>
         <div className="flow-outcomes">
           {[
             {
@@ -59,6 +63,12 @@ export function HowItWorks() {
               status: "verified",
               title: "Origem verificada",
               text: "Há evidência de origem oficial. Não garante que toda ação seja segura.",
+            },
+            {
+              icon: CircleCheck,
+              status: "format_valid",
+              title: "Formato válido",
+              text: "O formato está correto, mas isso não comprova que o conteúdo é legítimo. Confirme pelo canal oficial.",
             },
             {
               icon: CircleHelp,
@@ -71,6 +81,12 @@ export function HowItWorks() {
               status: "high_risk",
               title: "Alto risco",
               text: "Há sinais relevantes de fraude. Evite prosseguir.",
+            },
+            {
+              icon: CircleAlert,
+              status: "irregular_source",
+              title: "Situação irregular na fonte",
+              text: "A fonte informa situação cadastral irregular. Isso não comprova intenção de fraude.",
             },
           ].map(({ icon: Icon, status, title, text }) => (
             <div className={`outcome ${status}`} key={status}>

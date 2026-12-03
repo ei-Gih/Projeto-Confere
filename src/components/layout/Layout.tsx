@@ -21,10 +21,10 @@ export function Layout() {
       </a>
       <header className="header">
         <div className="container header-inner">
-          <Link className="brand" to="/" aria-label="Confirme — Início">
+          <Link className="brand" to="/" aria-label="Confere — Início">
             <ShieldCheck aria-hidden="true" />
             <span>
-              Confirme<span className="brand-dot">.</span>
+              Confere<span className="brand-dot">.</span>
             </span>
           </Link>
           <nav className="desktop-nav" aria-label="Navegação principal">
@@ -79,7 +79,7 @@ export function Layout() {
             </span>
           </p>
           <div className="footer-bottom">
-            <span>Confirme © 2026 · Autora: Gisele</span>
+            <span>Confere © 2026 · Autora: Gisele</span>
             <span>Sua segurança começa antes do clique.</span>
           </div>
         </div>

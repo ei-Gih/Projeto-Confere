@@ -1,0 +1,10 @@
+{
+  "versao": 1,
+  "aviso": "Base FICTÍCIA de telefones, só para o laboratório (CONFERE_LAB=1). Todos usam o DDD 00, que não existe no Brasil; nenhum número é real.",
+  "numeros": [
+    { "numero": "00900000001", "situacao": "suspeito", "motivo": "Exemplo fictício: número relatado em simulação de falsa central de atendimento." },
+    { "numero": "00900000002", "situacao": "suspeito", "motivo": "Exemplo fictício: número relatado em simulação de golpe do parente com número novo." },
+    { "numero": "00900000010", "situacao": "valido", "motivo": "Exemplo fictício: número de atendimento de uma empresa fictícia." },
+    { "numero": "0030000001", "situacao": "valido", "motivo": "Exemplo fictício: telefone fixo de uma loja fictícia." }
+  ]
+}
