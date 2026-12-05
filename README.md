@@ -1,43 +1,274 @@
-# Confere
+<div align="center">
 
-**Antes de confiar, confirme.** Plataforma pública de segurança digital. Autora: **Gisele e Matheus**.
+<img src="/src/assets/logo.png" alt="Confere — Logo" width="200">
 
-## Executar
+### Antes de confiar, confira.
 
-Requer Node.js 22.12 ou superior (Node 24 recomendado).
+##### Plataforma pública de segurança digital. Verifique antes de clicar ou pagar.
 
-```powershell
-cd C:\Users\Gisele\OneDrive\Documentos\Github\Confere
+<br>
+</div>
+
+---
+
+## 📌 Sobre o projeto
+
+O **Confere** é uma plataforma web desenvolvida para auxiliar pessoas na identificação de possíveis riscos em comunicações digitais, oferecendo ferramentas para verificar informações antes de clicar em links, realizar pagamentos ou compartilhar dados.
+
+A proposta é tornar a segurança digital mais acessível, proporcionando uma experiência simples e intuitiva para pessoas com diferentes níveis de familiaridade com tecnologia.
+
+Por meio de diferentes modalidades de verificação, a plataforma permite inserir informações, consultar fontes externas quando disponíveis e compreender os cuidados necessários diante de situações suspeitas.
+
+Mais do que apresentar alertas, o Confere busca incentivar decisões conscientes, colocando a informação e a transparência em primeiro lugar.
+
+## ✨ Funcionalidades
+
+A plataforma reúne sete modalidades de verificação:
+
+| Funcionalidade        | Descrição                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔗 **Sites e links**  | Compara domínios com uma lista local de exemplos, identifica possíveis imitações e consulta registros RDAP do Registro.br para domínios .br. |
+| 💬 **Mensagens**      | Analisa mensagens em busca de links, códigos Pix, telefones e sinais comuns de golpes, utilizando validações e regras locais.                |
+| 💳 **Pix e QR Code**  | Verifica a estrutura de chaves Pix e códigos BR Code, incluindo validação de CRC, com leitura de QR Codes por câmera ou imagem.              |
+| 📄 **Documentos**     | Valida o tipo e o tamanho de arquivos PDF, JPG e PNG. O conteúdo do documento ainda não é analisado.                                         |
+| 📱 **Telefones**      | Verifica o formato internacional E.164 e padrões brasileiros de numeração e DDD, utilizando referências da Anatel.                           |
+| 🏢 **Empresas**       | Consulta CNPJs numéricos pela BrasilAPI e permite comparar o nome informado com a razão social e o nome fantasia cadastrados.                |
+| 🛡️ **Autenticidade** | Verifica códigos assinados digitalmente pelo Confere e registros DNS de autenticação de e-mail, como SPF, DMARC e DKIM.                      |
+
+### Recursos adicionais
+
+- Interface responsiva para desktop, tablets e dispositivos móveis.
+- Navegação entre páginas com React Router.
+- Leitura de QR Code utilizando câmera ou imagem.
+- Validação de campos e arquivos.
+- Máscaras para telefone e CNPJ.
+- Pré-visualização de imagens selecionadas.
+- Estados de carregamento e tratamento de erros.
+- Integração com API própria em Node.js.
+- Apresentação de resultados em cinco categorias:
+  - Origem verificada.
+  - Formato válido.
+  - Inconclusivo.
+  - Alto risco.
+  - Situação irregular na fonte.
+- Recomendações e próximos passos para orientar o usuário.
+- Sinais de alerta acompanhados de referências.
+- Laboratório de demonstração com cenários e dados fictícios.
+
+## 🛠️ Tecnologias utilizadas
+
+O projeto foi desenvolvido utilizando as seguintes tecnologias:
+
+| Tecnologia          | Aplicação                                   |
+| ------------------- | ------------------------------------------- |
+| React 19            | Construção da interface e componentes.      |
+| TypeScript          | Tipagem estática e organização do código.   |
+| Vite 7              | Ambiente de desenvolvimento e build.        |
+| Tailwind CSS 4      | Estilização da aplicação.                   |
+| React Router DOM 7  | Gerenciamento de rotas e navegação.         |
+| Lucide React        | Biblioteca de ícones.                       |
+| ZXing Browser       | Leitura de QR Codes.                        |
+| Node.js             | Desenvolvimento e execução da API.          |
+| API REST            | Comunicação entre o front-end e o back-end. |
+| Vitest              | Testes automatizados do front-end.          |
+| Node.js Test Runner | Testes automatizados da API.                |
+| Prettier            | Padronização e formatação do código.        |
+
+## 🎨 Design e experiência do usuário
+
+O design e a experiência do usuário (UI/UX) foram desenvolvidos no **Figma**, considerando princípios de acessibilidade, simplicidade, consistência visual e facilidade de navegação.
+
+A interface foi planejada para que o usuário consiga encontrar rapidamente a ferramenta desejada, compreender as informações apresentadas e realizar suas verificações sem a necessidade de cadastro.
+
+**Acesse o projeto de design:**
+
+[Visualizar protótipo e identidade visual no Figma](https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg)
+
+## 📂 Estrutura do projeto
+
+```text
+Projeto-Confere/
+│
+├── assets/
+│   └── logo.png
+│
+├── docs/
+│   ├── imagens/
+│   ├── versoes/
+│   ├── DOCUMENTACAO.json
+│   ├── HISTORICO.md
+│   └── ROTEIRO_PITCH.md
+│
+├── laboratorio/
+│   ├── dados/
+│   ├── cenarios.json
+│   └── LEIA-ME.md
+│
+├── public/
+│
+├── scripts/
+│   ├── demo-lab.mjs
+│   └── gerar_documentacao.py
+│
+├── server/
+│   ├── index.mjs
+│   ├── brasilapi.mjs
+│   ├── rdap.mjs
+│   ├── links.mjs
+│   ├── pix.mjs
+│   ├── telefone.mjs
+│   ├── mensagem.mjs
+│   ├── autenticidade.mjs
+│   ├── empresa-nome.mjs
+│   ├── orientacao.mjs
+│   ├── resultado.mjs
+│   └── laboratorio.mjs
+│
+├── src/
+│   ├── components/
+│   │   ├── layout/
+│   │   ├── ui/
+│   │   └── verification/
+│   │
+│   ├── data/
+│   ├── hooks/
+│   ├── mocks/
+│   ├── pages/
+│   ├── services/
+│   ├── types/
+│   ├── utils/
+│   │
+│   ├── App.tsx
+│   ├── config.ts
+│   ├── main.tsx
+│   └── styles.css
+│
+├── .env.example
+├── .gitignore
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── vite.config.ts
+├── README.md
+└── VALIDACAO.md
+```
+
+## ⚙️ Instalação e execução
+
+Para executar o projeto localmente, é necessário ter o [Node.js](https://nodejs.org/) versão 22.12 ou superior e o npm instalados.
+
+**1. Clone o repositório**
+
+```bash
+git clone https://github.com/ei-Gih/Projeto-Confere.git
+```
+
+**2. Entre na pasta do projeto**
+
+```bash
+cd Projeto-Confere
+```
+
+**3. Instale as dependências**
+
+```bash
 npm install
+```
+
+**4. Configure as variáveis de ambiente**
+
+Crie um arquivo `.env.local` na raiz do projeto, utilizando o `.env.example` como referência.
+
+```env
+VITE_API_BASE_URL=/api
+VITE_MAX_UPLOAD_MB=10
+```
+
+**5. Inicie a API**
+
+Em um terminal, execute:
+
+```bash
+npm run dev:api
+```
+
+A API estará disponível em:
+
+`http://127.0.0.1:8787`
+
+**6. Execute a aplicação**
+
+Em outro terminal, execute:
+
+```bash
 npm run dev
 ```
 
-Abra a URL local exibida pelo Vite. Para produção: `npm run build`. Para conferir a compilação: `npm run preview`. Testes de validação: `npm test`.
+A aplicação estará disponível no endereço local informado pelo Vite no terminal.
 
-## Stack e organização
+## 📜 Scripts disponíveis
 
-React, TypeScript, Vite, Tailwind CSS, React Router, Lucide, Inter local e ZXing para leitura de QR Code. Páginas em `src/pages`, componentes em `src/components`, conteúdo em `src/data`, serviços REST em `src/services`, hooks em `src/hooks`, tipos em `src/types` e validações em `src/utils`. As sete modalidades usam um formulário reutilizável configurado por tipo, sem duplicação de páginas equivalentes.
+| Comando            | Descrição                                                     |
+| ------------------ | ------------------------------------------------------------- |
+| `npm run dev`      | Inicia o ambiente de desenvolvimento do front-end.            |
+| `npm run dev:api`  | Inicia o servidor da API.                                     |
+| `npm run build`    | Executa a verificação TypeScript e gera a versão de produção. |
+| `npm run preview`  | Executa uma prévia da versão de produção.                     |
+| `npm run test`     | Executa os testes automatizados do front-end.                 |
+| `npm run test:api` | Executa os testes automatizados da API.                       |
+| `npm run demo:lab` | Executa o laboratório de demonstração.                        |
 
-## Escopo do MVP
+## 🔐 Segurança e privacidade
 
-As rotas `/`, `/verificar/link`, `/verificar/mensagem`, `/verificar/pix`, `/verificar/documento`, `/verificar/telefone`, `/verificar/empresa`, `/verificar/autenticidade`, `/resultado`, `/como-funciona`, `/sobre` e 404 estão implementadas.
+O Confere adota cuidados importantes durante a entrada e o processamento das informações:
 
-Sem API configurada, nenhuma consulta gera resultado. A página de resultados aceita apenas respostas reais da API.
+- Validação de URLs para rejeitar protocolos executáveis e credenciais embutidas.
+- Validação de CNPJ e formatos de telefone.
+- Verificação da estrutura de códigos Pix e BR Code.
+- Limitação do tamanho das requisições e entradas.
+- Não abertura automática de links suspeitos.
+- Encerramento da câmera após a leitura do QR Code.
+- Consultas externas limitadas às fontes específicas de cada modalidade.
+- Resultados acompanhados de evidências, fontes e limitações.
+- Chaves privadas e tokens de emissão mantidos exclusivamente no ambiente protegido do servidor.
 
-Arquivos são validados por extensão, assinatura inicial e tamanho (10 MB por padrão). Imagens têm pré-visualização local; PDFs não são executados nem exibidos em iframe. OCR, verificação de assinatura, análise de malware e reputação seguem fora do MVP. A câmera para leitura local de QR Code exige HTTPS ou localhost, permissão e hardware compatível.
+**Importante:** nem todas as modalidades possuem consulta externa. A verificação de documentos limita-se ao tipo e tamanho do arquivo, sem analisar seu conteúdo. A consulta de Pix não confirma titularidade ou beneficiário, e a verificação de telefone não identifica o proprietário ou a atividade do número.
 
-## Consulta de CNPJ
+Quando a API não está configurada, o front-end pode apresentar resultados demonstrativos, que não representam análises reais do conteúdo informado.
 
-Para consultar CNPJ localmente, execute `npm run dev:api` e, em outro terminal, `npm run dev`. A rota `/api` é usada por padrão. Os botões continuam clicáveis nas opções sem integração e exibem a indisponibilidade após a validação. O Vite encaminha `POST /api/verify/empresa` ao servidor em `127.0.0.1:8787`. A consulta aceita CNPJ numérico e alfanumérico, com ou sem máscara. A busca por nome e as demais modalidades ficam indisponíveis.
+O laboratório utiliza dados fictícios e deve ser utilizado exclusivamente para demonstrações e testes, nunca como fonte de informações reais.
 
-O formulário envia apenas `value` e `method=cnpj` em multipart. O backend encaminha somente o CNPJ normalizado à BrasilAPI, com o User-Agent fixo `Confere/0.2.0 (verificação de CNPJ; sem dados pessoais)`, sem imitar navegador. A fonte tem prazo de 5 segundos e limite de 256 KiB por resposta. O servidor usa cache em memória por até 60 segundos, sem gravar consultas ou registrar entradas em logs. O cliente usa o contrato `VerificationResult` em `src/types/verification.ts` e o limite de 20 segundos. Variáveis `VITE_*` são públicas.
+A ausência de um alerta não significa que uma informação seja segura.
 
-Cadastro ativo na fonte confirma apenas a situação cadastral informada. Resposta insuficiente ou ausência de cadastro na base gera resultado inconclusivo. Falha da fonte gera erro de serviço. Rode `npm run test:api` para testar o backend com a fonte simulada.
+## 🚀 Aplicação
 
-Ao hospedar, configure fallback de SPA para `index.html` nas rotas do React Router. Fontes e ícones são empacotados localmente. Não há publicação automática ou serviço externo contratado.
+Acesse a versão publicada do projeto:
 
-## Design e verificação
+\<div align="center">
 
-Identidade, textos e fluxos seguem o briefing fornecido. Referência: https://www.figma.com/design/z92YJ38D2EmcF8KmD72Skg. A consulta ao Figma foi bloqueada pelo limite do plano MCP. A comparação visual com as telas originais segue pendente. O nome público do produto é **Confere**.
 
-Licenças das bibliotecas permanecem nos respectivos pacotes. Não há histórico ou metadados de autoria artificialmente criados.
+
+[**confere-ai.netlify.app**](https://confere-ai.netlify.app)
+
+\</div>
+
+## 👩‍💻 Autoria
+
+Desenvolvido por **Gisele Paula e Matheus Costa**.
+
+Projeto criado com o propósito de contribuir para uma experiência digital mais consciente, acessível e segura.
+
+\<table>   \<tr>     \<td align="center">       \<strong>Gisele Paula\</strong>\<br>\<br>       \<a href="[https://github.com/ei-Gih](https://github.com/ei-Gih)">         \<img src="[https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181717?style=for-the-badge\&logo=github\&logoColor=white)">       \</a>       \<a href="[https://www.linkedin.com/in/gisele-lais/](https://www.linkedin.com/in/gisele-lais/)">         \<img src="[https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge\&logo=linkedin\&logoColor=white)">       \</a>     \</td>     \<td align="center">       \<strong>Matheus Costa\</strong>\<br>\<br>       \<a href="[https://github.com/MathCosta1](https://github.com/MathCosta1)">         \<img src="[https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181717?style=for-the-badge\&logo=github\&logoColor=white)">       \</a>       \<a href="[https://www.linkedin.com/in/matheus-costa-90aa48215/](https://www.linkedin.com/in/matheus-costa-90aa48215/)">         \<img src="[https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge\&logo=linkedin\&logoColor=white)">       \</a>     \</td>   \</tr> \</table>
+
+---
+
+<div align="center">
+
+**Confere © 2026**
+
+*Antes de confiar, confira. Verifique antes de clicar ou pagar.*
+</div>
+
+
+
