@@ -1,4 +1,5 @@
 import { normalizeCnpj } from "../src/utils/cnpj.ts";
+import { source } from "./resultado.mjs";
 
 const SOURCE = {
   name: "BrasilAPI — CNPJ",
@@ -15,6 +16,14 @@ const REGISTRATION_STATUSES = new Map([
   [3, "SUSPENSA"],
   [4, "INAPTA"],
   [8, "BAIXADA"],
+]);
+// Situações da fonte que geram "irregular_source" (1, 3, 4 e 8), com a forma
+// usada no resumo ("este CNPJ está ...").
+const IRREGULAR_STATUSES = new Map([
+  ["NULA", "nulo"],
+  ["SUSPENSA", "suspenso"],
+  ["INAPTA", "inapto"],
+  ["BAIXADA", "baixado"],
 ]);
 
 async function readJson(response) {
@@ -64,7 +73,7 @@ async function lookup(cnpj, fetchSource) {
     status: "inconclusive",
     analyzedAt: new Date().toISOString(),
     demonstrative: false,
-    sources: [SOURCE],
+    sources: [source(SOURCE.name, SOURCE.url)],
     limitations: [
       "A consulta reflete o cadastro disponibilizado pela BrasilAPI. Ela não comprova a legitimidade de ofertas, pagamentos ou comunicações.",
     ],
@@ -96,7 +105,43 @@ async function lookup(cnpj, fetchSource) {
   if (legalName) evidence.push(`Razão social na fonte: ${legalName}.`);
   if (registrationStatus)
     evidence.push(`Situação cadastral na fonte: ${registrationStatus}.`);
-  const active = Boolean(legalName && registrationStatus === "ATIVA");
+  // A fonte devolveu cadastros incoerentes para CNPJ alfanumérico; esse
+  // formato nunca gera conclusão.
+  const alphanumeric = /[A-Z]/.test(cnpj);
+  const active = Boolean(
+    !alphanumeric && legalName && registrationStatus === "ATIVA",
+  );
+  const company = {
+    cnpj,
+    legalName,
+    registrationStatus,
+    tradeName: optionalText(data.nome_fantasia),
+    openedAt: optionalText(data.data_inicio_atividade),
+  };
+
+  // Situação irregular informada pela fonte (só CNPJ numérico). É fato
+  // cadastral, nunca acusação de golpe ou fraude.
+  if (!alphanumeric && IRREGULAR_STATUSES.has(registrationStatus)) {
+    const since = optionalText(data.data_situacao_cadastral);
+    return {
+      ...result,
+      status: "irregular_source",
+      title: "Situação irregular na fonte",
+      summary: `A fonte informa que este CNPJ está ${IRREGULAR_STATUSES.get(registrationStatus)} na base consultada.`,
+      evidence: [
+        ...evidence,
+        ...(since ? [`Data da situação cadastral na fonte: ${since}.`] : []),
+      ],
+      limitations: [
+        "A situação cadastral não comprova intenção de fraude.",
+        ...result.limitations,
+      ],
+      recommendations: [
+        "Antes de pagar ou fechar negócio, confirme a situação da empresa e a comunicação por um canal oficial independente.",
+      ],
+      company,
+    };
+  }
 
   return {
     ...result,
@@ -106,15 +151,17 @@ async function lookup(cnpj, fetchSource) {
       : "Verificação inconclusiva",
     summary: active
       ? "O CNPJ consultado consta como ativo na BrasilAPI."
-      : "Os dados cadastrais disponíveis não confirmam um cadastro ativo.",
+      : alphanumeric
+        ? "A fonte não confirma CNPJ alfanumérico. Os dados exibidos não devem ser usados como prova."
+        : "Os dados cadastrais disponíveis não confirmam um cadastro ativo.",
+    limitations: alphanumeric
+      ? [
+          "A BrasilAPI não confirma CNPJ alfanumérico: em teste, devolveu um cadastro que não corresponde ao registro real. O dado retornado não deve ser usado como prova.",
+          ...result.limitations,
+        ]
+      : result.limitations,
     evidence,
-    company: {
-      cnpj,
-      legalName,
-      registrationStatus,
-      tradeName: optionalText(data.nome_fantasia),
-      openedAt: optionalText(data.data_inicio_atividade),
-    },
+    company,
   };
 }
 

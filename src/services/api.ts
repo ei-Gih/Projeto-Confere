@@ -10,10 +10,25 @@ export async function verify(
   signal?: AbortSignal,
 ): Promise<VerificationResult> {
   if (signal?.aborted) throw new DOMException("Cancelado", "AbortError");
+  // Sem fonte real neste serviço: falha na hora, sem atraso e sem resultado simulado.
+  if (isUnavailableQuery(type, input.method)) {
+    throw new Error(UNAVAILABLE_MESSAGE);
+  }
   if (!usesRealVerification(type, input.method)) {
-    throw new Error(
-      "Consulta indisponível. Nenhuma API está habilitada para esta opção.",
-    );
+    // Modo sem API: resultado demonstrativo, sem fontes e sem análise real.
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        signal?.removeEventListener("abort", abort);
+        resolve();
+      }, 650);
+      function abort() {
+        clearTimeout(timer);
+        reject(new DOMException("Cancelado", "AbortError"));
+      }
+      if (signal?.aborted) abort();
+      else signal?.addEventListener("abort", abort, { once: true });
+    });
+    return demoResult(type);
   }
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), 20000);
@@ -24,6 +39,9 @@ export async function verify(
     const form = new FormData();
     form.append("value", input.value);
     form.append("method", input.method || "");
+    for (const [key, extra] of Object.entries(input.extra ?? {})) {
+      if (extra.trim()) form.append(key, extra.trim());
+    }
     const response = await fetch(`${API_BASE_URL}/verify/${type}`, {
       method: "POST",
       body: form,
@@ -45,6 +63,8 @@ export async function verify(
       );
     if (
       result.status !== "inconclusive" &&
+      !(result.demonstrative === true && result.status === "high_risk") &&
+      !isLabSimulated(result) &&
       (!result.evidence.some((item) => item.trim()) ||
         !result.sources.some((source) => source.name.trim()))
     ) {
@@ -122,21 +142,48 @@ function isResult(value: unknown): value is VerificationResult {
       "autenticidade",
     ].includes(String(r.type)) &&
     typeof r.status === "string" &&
-    ["verified", "inconclusive", "high_risk"].includes(r.status) &&
-    r.demonstrative === false &&
+    [
+      "verified",
+      "format_valid",
+      "inconclusive",
+      "high_risk",
+      "irregular_source",
+    ].includes(
+      r.status,
+    ) &&
+    (r.demonstrative === false ||
+      (r.demonstrative === true &&
+        (r.status === "high_risk" || isLabSimulated(r)))) &&
     ["evidence", "limitations", "recommendations"].every(
       (k) =>
         Array.isArray(r[k]) &&
         (r[k] as unknown[]).every((x) => typeof x === "string"),
     ) &&
     Array.isArray(r.sources) &&
-    r.sources.every(
-      (s) =>
-        s &&
-        typeof s === "object" &&
-        typeof s.name === "string" &&
-        (s.url === undefined || typeof s.url === "string"),
-    )
+    r.sources.every(isSource) &&
+    (r.nextSteps === undefined ||
+      (Array.isArray(r.nextSteps) &&
+        r.nextSteps.every((x) => typeof x === "string"))) &&
+    (r.alertSignals === undefined ||
+      (Array.isArray(r.alertSignals) &&
+        r.alertSignals.every(
+          (a) =>
+            a &&
+            typeof a === "object" &&
+            typeof a.text === "string" &&
+            isSource(a.source),
+        )))
+  );
+}
+function isSource(s: unknown) {
+  if (!s || typeof s !== "object") return false;
+  const source = s as Record<string, unknown>;
+  return (
+    typeof source.name === "string" &&
+    (source.url === undefined || typeof source.url === "string") &&
+    (source.checkedAt === undefined ||
+      (typeof source.checkedAt === "string" &&
+        !Number.isNaN(Date.parse(source.checkedAt))))
   );
 }
 export const verifyLink = (input: VerificationInput, signal?: AbortSignal) =>
@@ -157,3 +204,67 @@ export const verifyAuthenticity = (
   input: VerificationInput,
   signal?: AbortSignal,
 ) => verify("autenticidade", input, signal);
+
+const demoTitles: Record<VerificationResult["status"], string> = {
+  verified: "Origem verificada",
+  format_valid: "Formato válido",
+  inconclusive: "Inconclusivo",
+  high_risk: "Alto risco de fraude",
+  irregular_source: "Situação irregular na fonte",
+};
+
+/** Resultado do modo sem API: demonstrativo, sem fontes e sem análise real. */
+export function demoResult(
+  type: VerificationType,
+  status: VerificationResult["status"] = "inconclusive",
+): VerificationResult {
+  return {
+    id: crypto.randomUUID(),
+    type,
+    status,
+    title: demoTitles[status],
+    summary:
+      "Exemplo de demonstração. O conteúdo informado não foi classificado nem consultado em fontes externas.",
+    evidence: [
+      "Exemplo de demonstração: nenhuma consulta foi feita.",
+    ],
+    sources: [],
+    limitations: [
+      "Esta é uma demonstração da interface, sem análise real de autenticidade ou fraude.",
+      "O status exibido não se aplica ao dado informado.",
+    ],
+    recommendations: [
+      "Confirme as informações por um canal oficial independente antes de clicar, pagar ou compartilhar dados.",
+    ],
+    analyzedAt: new Date().toISOString(),
+    demonstrative: true,
+  };
+}
+
+/** Marca do laboratório: fonte "Base FICTÍCIA do laboratório" ou título "Exemplo fictício". */
+export const LAB_SOURCE_PREFIX = "Base FICTÍCIA do laboratório";
+export function isLabSimulated(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Record<string, unknown>;
+  if (r.demonstrative !== true) return false;
+  const title = typeof r.title === "string" ? r.title : "";
+  const sources = Array.isArray(r.sources) ? r.sources : [];
+  return (
+    title.startsWith("Exemplo fictício") ||
+    sources.some(
+      (s) =>
+        s &&
+        typeof s === "object" &&
+        typeof (s as { name?: unknown }).name === "string" &&
+        (s as { name: string }).name.startsWith(LAB_SOURCE_PREFIX),
+    )
+  );
+}
+
+/** Consultas que não têm fonte real em nenhum modo: documento e empresa por nome. */
+export function isUnavailableQuery(type: VerificationType, method?: string) {
+  return type === "documento" || (type === "empresa" && method !== "cnpj");
+}
+
+export const UNAVAILABLE_MESSAGE =
+  "Esta consulta ainda não tem fonte real neste serviço. Hoje estão disponíveis a consulta de CNPJ, as conferências de formato e a checagem de sinais em mensagens e links.";

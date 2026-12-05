@@ -8,5 +8,17 @@ export const MAX_UPLOAD_BYTES =
   1024 *
   1024;
 export function usesRealVerification(type: string, method?: string) {
-  return Boolean(API_BASE_URL) && type === "empresa" && method === "cnpj";
+  return (
+    Boolean(API_BASE_URL) &&
+    ((type === "empresa" && method === "cnpj") ||
+      type === "link" ||
+      type === "pix" ||
+      type === "telefone" ||
+      type === "mensagem" ||
+      type === "autenticidade")
+  );
 }
+
+/** Laboratório: só em desenvolvimento, com VITE_CONFERE_LAB=1 (nunca em build de produção). */
+export const LAB_MODE =
+  import.meta.env.VITE_CONFERE_LAB === "1" && !import.meta.env.PROD;

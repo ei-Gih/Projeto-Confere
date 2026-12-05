@@ -1,5 +1,5 @@
 import type { VerificationType } from "../types/verification";
-import { MAX_UPLOAD_BYTES } from "../config";
+import { LAB_MODE, MAX_UPLOAD_BYTES } from "../config";
 import { normalizeCnpj } from "./cnpj";
 export const digits = (value: string) => value.replace(/\D/g, "");
 export function phoneMask(value: string) {
@@ -22,6 +22,10 @@ export function cnpjMask(value: string) {
 }
 export function validCnpj(value: string) {
   return Boolean(normalizeCnpj(value));
+}
+/** CNPJ fictício do laboratório (XX.XXX.XXX/0001-NN); aceito só com LAB_MODE. */
+export function isLabCnpj(value: string) {
+  return /^XX\.XXX\.XXX\/0001-\d{2}$/i.test(value.trim());
 }
 export function pixKind(value: string) {
   return value.trim().startsWith("000201")
@@ -58,7 +62,12 @@ export function validateInput(
       digits(value).length > (method === "+55" ? 11 : 15 - method.length + 1))
   )
     return "Confira o número e o código do país.";
-  if (type === "empresa" && method === "cnpj" && !validCnpj(value))
+  if (
+    type === "empresa" &&
+    method === "cnpj" &&
+    !validCnpj(value) &&
+    !(LAB_MODE && isLabCnpj(value))
+  )
     return "Informe um CNPJ válido, com 14 caracteres.";
   if (type === "empresa" && method === "nome" && value.trim().length < 2)
     return "Digite pelo menos dois caracteres.";

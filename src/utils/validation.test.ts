@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { demoResult } from "../services/api";
 import {
   validateInput,
   validCnpj,
@@ -39,5 +40,39 @@ describe("Validações de entrada", () => {
       type: "application/pdf",
     });
     expect(await validateFile(file)).not.toBe("");
+  });
+  it("não aplica exemplos a dados reais", () => {
+    for (const status of [
+      "verified",
+      "format_valid",
+      "inconclusive",
+      "high_risk",
+    ] as const) {
+      const result = demoResult("link", status);
+      expect(result.demonstrative).toBe(true);
+      expect(result.sources).toHaveLength(0);
+      expect(result.summary).toContain("não foi classificado");
+    }
+  });
+});
+
+describe("CNPJ fictício do laboratório", () => {
+  it("isLabCnpj reconhece só o padrão XX.XXX.XXX/0001-NN", async () => {
+    const { isLabCnpj } = await import("./validation");
+    expect(isLabCnpj("XX.XXX.XXX/0001-11")).toBe(true);
+    expect(isLabCnpj("XX.XXX.XXX/0002-11")).toBe(false);
+    expect(isLabCnpj("11.222.333/0001-81")).toBe(false);
+  });
+  it("fora do laboratório, o CNPJ fictício é recusado", async () => {
+    const { validateInput } = await import("./validation");
+    expect(validateInput("empresa", "XX.XXX.XXX/0001-11", "cnpj")).toMatch(/CNPJ válido/);
+  });
+  it("com VITE_CONFERE_LAB=1 (sem produção), o CNPJ fictício é aceito", async () => {
+    vi.resetModules();
+    vi.stubEnv("VITE_CONFERE_LAB", "1");
+    const { validateInput } = await import("./validation");
+    expect(validateInput("empresa", "XX.XXX.XXX/0001-11", "cnpj")).toBe("");
+    expect(validateInput("empresa", "11.222.333/0001-82", "cnpj")).toMatch(/CNPJ válido/);
+    vi.unstubAllEnvs();
   });
 });

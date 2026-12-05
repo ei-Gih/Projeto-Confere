@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, Clipboard, LockKeyhole } from "lucide-react";
 
 import { verifications } from "../../data/verifications";
-import { usesRealVerification } from "../../config";
+import { LAB_MODE, usesRealVerification } from "../../config";
 import { useVerification } from "../../hooks/useVerification";
+import { isUnavailableQuery } from "../../services/api";
 import {
   cnpjMask,
   phoneMask,
@@ -26,6 +27,8 @@ export function VerificationForm({ type }: { type: VerificationType }) {
   const [reading, setReading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [notice, setNotice] = useState("");
+  // Campo opcional: nome informado (CNPJ) ou empresa que deveria receber (Pix).
+  const [extraText, setExtraText] = useState("");
   const { loading, error, setError, submit } = useVerification(type);
   const inputRef = useRef<HTMLInputElement>(null);
   const decodeId = useRef(0);
@@ -48,6 +51,7 @@ export function VerificationForm({ type }: { type: VerificationType }) {
     setError("");
     setConfirmed(false);
     setNotice("");
+    setExtraText("");
   }
   async function paste() {
     try {
@@ -88,6 +92,11 @@ export function VerificationForm({ type }: { type: VerificationType }) {
     }
   }
   const qrMethod = type === "pix" && method !== "colar";
+  const unavailable = isUnavailableQuery(type, method);
+  const unavailableDetail =
+    type === "documento"
+      ? "Hoje só validamos o tipo e o tamanho do arquivo. Não analisamos o conteúdo nem consultamos fontes. A análise de documentos ainda não está integrada."
+      : "A busca por nome ainda não tem fonte real integrada. Para uma consulta cadastral, use o CNPJ. A busca por nome depende de uma fonte oficial a definir.";
   const label =
     type === "empresa"
       ? method === "cnpj"
@@ -121,7 +130,9 @@ export function VerificationForm({ type }: { type: VerificationType }) {
             <p>{definition.description}</p>
           </div>
           {loading ? (
-            <LoadingAnalysis />
+            <LoadingAnalysis
+              demonstrative={!usesRealVerification(type, method)}
+            />
           ) : (
             <form
               noValidate
@@ -138,7 +149,12 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                   );
                   return;
                 }
-                void submit({ value, method, file });
+                const extra: Record<string, string> = {};
+                if (type === "empresa" && method === "cnpj" && extraText.trim())
+                  extra.nome = extraText.trim();
+                if (type === "pix" && LAB_MODE && extraText.trim())
+                  extra.empresa = extraText.trim();
+                void submit({ value, method, file, extra });
               }}
             >
               {type === "empresa" && (
@@ -182,6 +198,12 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                       {name}
                     </button>
                   ))}
+                </div>
+              )}
+              {unavailable && (
+                <div className="unavailable-panel" role="note">
+                  <strong>Consulta real indisponível</strong>
+                  <p>{unavailableDetail}</p>
                 </div>
               )}
               {type === "documento" ? (
@@ -316,6 +338,35 @@ export function VerificationForm({ type }: { type: VerificationType }) {
                   )}
                 </>
               )}
+              {((type === "empresa" && method === "cnpj") ||
+                (type === "pix" && LAB_MODE)) &&
+                (!qrMethod || value) && (
+                  <div className="field">
+                    <label htmlFor="extra-input">
+                      {type === "pix"
+                        ? "Empresa que deveria receber (opcional)"
+                        : "Nome informado (opcional)"}
+                    </label>
+                    <input
+                      id="extra-input"
+                      type="text"
+                      maxLength={150}
+                      value={extraText}
+                      placeholder={
+                        type === "pix"
+                          ? "Empresa que deveria receber (opcional)"
+                          : "Nome como foi apresentado a você"
+                      }
+                      aria-describedby="extra-help"
+                      onChange={(e) => setExtraText(e.target.value)}
+                    />
+                    <small id="extra-help" className="field-help">
+                      {type === "pix"
+                        ? "Se souber quem deveria receber, compare com a chave."
+                        : "Se informado, comparamos com o cadastro da empresa."}
+                    </small>
+                  </div>
+                )}
               <p id="field-help" className="field-help">
                 {definition.help}
               </p>
@@ -338,18 +389,28 @@ export function VerificationForm({ type }: { type: VerificationType }) {
               <button
                 type="submit"
                 className="button primary full"
-                disabled={reading || loading}
+                disabled={reading || loading || unavailable}
               >
                 {action}
               </button>
-              {!usesRealVerification(type, method) ? (
+              {unavailable ? null : !usesRealVerification(type, method) ? (
                 <p className="demo-note">
-                  Consulta indisponível. Nenhuma API está habilitada para esta
-                  opção.
+                  Modo demonstrativo: nenhuma API está habilitada. O resultado é
+                  um exemplo fictício, sem análise real.
                 </p>
               ) : (
                 <p className="demo-note">
-                  O CNPJ será enviado à BrasilAPI para consulta cadastral.
+                  {type === "link"
+                    ? "O servidor compara o endereço com uma lista de exemplos e procura sinais de imitação. Para sites terminados em .br, consulta dados públicos do Registro.br. Isso não confirma que o site seja seguro."
+                    : type === "pix"
+                      ? "O servidor do Confere confere só o formato do código Pix, sem consultar bancos. Não confirma o recebedor."
+                      : type === "telefone"
+                        ? "O servidor do Confere confere só o formato e o DDD, pela lista pública da Anatel, sem consultar operadoras."
+                        : type === "mensagem"
+                          ? "O texto é analisado no servidor do Confere e não é repassado a outros serviços. Só sites terminados em .br são consultados no Registro.br."
+                          : type === "autenticidade"
+                            ? "Códigos do Confere são conferidos pela assinatura digital no servidor. Para sites ou e-mails, consultamos registros públicos de segurança do endereço."
+                            : "O CNPJ será enviado à BrasilAPI para consulta cadastral."}
                 </p>
               )}
             </form>

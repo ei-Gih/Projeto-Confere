@@ -4,7 +4,7 @@ import type { VerificationResult } from "../types/verification";
 export function Results() {
   const location = useLocation();
   const result = location.state?.result as VerificationResult | undefined;
-  if (result?.demonstrative !== false)
+  if (!result)
     return (
       <div className="empty-state container">
         <h1>Nenhuma verificação por aqui ainda.</h1>
